@@ -55,18 +55,21 @@ export function Link({
   children,
   onClick,
   ariaLabel,
+  role,
 }: {
   to: string;
   className?: string;
   children: React.ReactNode;
   onClick?: () => void;
   ariaLabel?: string;
+  role?: React.AriaRole;
 }) {
   const { navigate } = useRouter();
   return (
     <a
       href={to}
       aria-label={ariaLabel}
+      role={role}
       className={className}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;

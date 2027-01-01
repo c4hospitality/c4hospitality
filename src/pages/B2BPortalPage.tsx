@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { Briefcase, CheckCircle2, FileDown, Lock, LogOut } from 'lucide-react';
-import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { getReadableAuthError, isSupabaseConfigured, supabase } from '../lib/supabase';
 import {
   fetchAgentAuthorizedRates,
   fetchAgentOwnBookings,
@@ -129,7 +129,7 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
       });
       if (error) throw error;
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Unable to sign in.');
+      setAuthError(getReadableAuthError(err));
     } finally {
       setSigningIn(false);
     }

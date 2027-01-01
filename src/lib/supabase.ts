@@ -1,7 +1,11 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() || '';
-const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() || '';
+function cleanEnvValue(raw: unknown): string {
+  return typeof raw === 'string' ? raw.trim().replace(/^["']|["']$/g, '').trim() : '';
+}
+
+const supabaseUrl = cleanEnvValue(import.meta.env.VITE_SUPABASE_URL);
+const supabaseAnonKey = cleanEnvValue(import.meta.env.VITE_SUPABASE_ANON_KEY);
 
 export const isSupabaseConfigured = Boolean(
   supabaseUrl &&
@@ -19,6 +23,20 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
       },
     })
   : null;
+
+export function getReadableAuthError(err: unknown): string {
+  const raw = err instanceof Error ? err.message : 'Authentication failed.';
+  if (/failed to fetch|networkerror|load failed/i.test(raw)) {
+    let host = '';
+    try {
+      host = supabaseUrl ? new URL(supabaseUrl).host : '';
+    } catch {
+      host = '';
+    }
+    return `Cannot reach the Supabase server${host ? ` (${host})` : ''}. Verify VITE_SUPABASE_URL matches your active Supabase project, then rebuild or restart.`;
+  }
+  return raw;
+}
 
 export function requireSupabase(): SupabaseClient {
   if (!supabase) {

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
-import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { getReadableAuthError, isSupabaseConfigured, supabase } from '../lib/supabase';
 import {
   fetchAllHotelsAdmin,
   fetchAllRoomCategoriesAdmin,
@@ -258,7 +258,7 @@ export function AdminApp({ onPublicDataChanged }: { onPublicDataChanged: () => v
         if (error) throw error;
       }
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Authentication failed.');
+      setAuthError(getReadableAuthError(err));
     } finally {
       setSigningIn(false);
     }
