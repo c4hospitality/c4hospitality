@@ -12,7 +12,7 @@ import { downloadBookingVoucherPDF } from '../lib/exports';
 import { travelAgentApplicationSchema } from '../lib/validation';
 import { trackEvent } from '../lib/analytics';
 import { Link, updateDocumentSeo } from '../lib/router';
-import { formatCurrency } from '../utils/hospitality';
+import { formatCurrency, isConfiguredContactValue } from '../utils/hospitality';
 import type {
   AgentAuthorizedRate,
   Booking,
@@ -198,9 +198,32 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
         {!isSupabaseConfigured && (
           <div className="mb-10 border border-[#C6A66B]/50 bg-white p-6 text-sm text-[#202622]">
             <p className="font-semibold text-[#123C32]">Backend connection pending</p>
-            <p className="mt-1 text-xs text-[#575F59]">
-              Connect <code className="font-mono">VITE_SUPABASE_URL</code> and{' '}
-              <code className="font-mono">VITE_SUPABASE_ANON_KEY</code> and run the Supabase SQL migrations to activate agent sign-in and live partner rate access. For immediate trade queries, contact {settings.email} or {settings.phone}.
+            <p className="mt-1 text-xs leading-relaxed text-[#575F59]">
+              Add <code className="font-mono">VITE_SUPABASE_URL</code> and{' '}
+              <code className="font-mono">VITE_SUPABASE_ANON_KEY</code> in your hosting environment variables (then rebuild and redeploy) and run the SQL migrations in{' '}
+              <code className="font-mono">supabase/migrations/</code> to activate agent sign-in and live partner rate access.
+              {isConfiguredContactValue(settings.email) || isConfiguredContactValue(settings.phone) ? (
+                <>
+                  {' '}
+                  For immediate trade queries, contact{' '}
+                  {[
+                    isConfiguredContactValue(settings.email) ? settings.email : null,
+                    isConfiguredContactValue(settings.phone) ? settings.phone : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' or ')}
+                  .
+                </>
+              ) : (
+                <>
+                  {' '}
+                  For immediate trade queries, please use our{' '}
+                  <Link to="/contact" className="font-medium text-[#123C32] underline">
+                    Contact page
+                  </Link>
+                  .
+                </>
+              )}
             </p>
           </div>
         )}
@@ -265,7 +288,18 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
                 </div>
               ) : visibleRates.length === 0 ? (
                 <p className="py-10 text-sm text-[#575F59]">
-                  No approved partner rates are currently published for your account. Please reach out to {settings.email} for a custom quotation.
+                  No approved partner rates are currently published for your account.{' '}
+                  {isConfiguredContactValue(settings.email) ? (
+                    <>Please reach out to {settings.email} for a custom quotation.</>
+                  ) : (
+                    <>
+                      Please submit a request via our{' '}
+                      <Link to="/enquire" className="font-medium text-[#123C32] underline">
+                        Reservation Enquiry page
+                      </Link>{' '}
+                      for a custom quotation.
+                    </>
+                  )}
                 </p>
               ) : (
                 <div className="mt-4 overflow-x-auto">

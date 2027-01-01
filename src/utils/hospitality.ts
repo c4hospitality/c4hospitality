@@ -147,8 +147,15 @@ export function validatePhone(phone: string): boolean {
   return digits.length >= 7 && digits.length <= 15;
 }
 
+export function isConfiguredContactValue(raw: string | undefined): boolean {
+  if (!raw) return false;
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  return !trimmed.includes('[') && !trimmed.toLowerCase().includes('to be updated');
+}
+
 export function isValidWhatsAppNumber(raw: string): boolean {
-  if (!raw || raw.includes('[') || raw.toLowerCase().includes('updated')) return false;
+  if (!isConfiguredContactValue(raw)) return false;
   const digits = raw.replace(/\D/g, '');
   return digits.length >= 10 && digits.length <= 15;
 }
