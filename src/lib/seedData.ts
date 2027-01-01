@@ -3,7 +3,7 @@ import type { Hotel, SitePageContent, SiteSettings } from '../types/hospitality'
 export const BRAND_IMAGES = {
   logo: '/assets/aistudio/WhatsApp_Image_2026-12-20_at_4.34.25_PM__1__f84ecb49.jpeg',
   hero: '/src/assets/images/hero_himalayan_resort_1798713729131.jpg',
-  greenos: '/src/assets/images/hotel_greenos_gangtok_1798713727015.jpg',
+  greenos: '/assets/hotels/greenos/exterior-twilight.jpg',
   kisa: '/src/assets/images/hotel_kisa_lachen_1798713727737.jpg',
   lha: '/src/assets/images/hotel_lha_darjeeling_1798713729503.jpg',
   suite: '/src/assets/images/suite_interior_luxury_1798713729164.jpg',
@@ -23,8 +23,20 @@ export const INITIAL_HOTELS: Hotel[] = [
       'Boutique hotel located at Deorali Bazar on NH31A in Gangtok, ~0.8 km from Do-Drul Chorten and ~1.5 km from MG Marg Market.',
     description:
       "Hotel Greeno's (A Unit of Serene Blossom) is located on NH31A near the STCS Office in Deorali Bazar, Gangtok, Sikkim (737102). Conveniently positioned approximately 0.8 km from Do-Drul Chorten and 1.5 km from MG Marg Market, the property features Super Deluxe, Executive, Executive Premium, and Family rooms along with an on-site restaurant, complimentary Wi-Fi, parking, 24-hour front desk support, and power backup. Minimum check-in age is 18 years.",
-    coverImage: BRAND_IMAGES.greenos,
-    gallery: [BRAND_IMAGES.greenos, BRAND_IMAGES.suite, BRAND_IMAGES.dining],
+    coverImage: '/assets/hotels/greenos/exterior-twilight.jpg',
+    gallery: [
+      '/assets/hotels/greenos/exterior-twilight.jpg',
+      '/assets/hotels/greenos/exterior-day.jpg',
+      '/assets/hotels/greenos/exterior-facade-sign.jpg',
+      '/assets/hotels/greenos/lobby-reception.jpg',
+      '/assets/hotels/greenos/lobby-lounge.jpg',
+      '/assets/hotels/greenos/entrance-grand.jpg',
+      '/assets/hotels/greenos/restaurant-dining.jpg',
+      '/assets/hotels/greenos/elevator-staircase.jpg',
+      '/assets/hotels/greenos/room-exec-premium-balcony-1.jpg',
+      '/assets/hotels/greenos/room-executive-hillview.jpg',
+      '/assets/hotels/greenos/room-super-deluxe.jpg',
+    ],
     amenities: [
       'Free High-Speed Wi-Fi',
       'On-site Restaurant',
