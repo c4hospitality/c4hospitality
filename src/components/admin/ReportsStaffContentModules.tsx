@@ -152,15 +152,15 @@ export function ReportsModule({
       {reports.map((rep) => (
         <div key={rep.title} className="border border-[#E5E2D9] bg-white p-6 flex flex-col justify-between gap-5">
           <div>
-            <h2 className="font-serif-display text-2xl text-[#173D32]">{rep.title}</h2>
+            <h2 className="font-serif-display text-2xl text-[#174D3F]">{rep.title}</h2>
             <p className="mt-1.5 text-xs text-[#5A625D]">{rep.description}</p>
-            <p className="mt-3 font-mono text-lg text-[#252A27] tabular-nums">{rep.rows.length} matching records</p>
+            <p className="mt-3 font-mono text-lg text-[#202622] tabular-nums">{rep.rows.length} matching records</p>
           </div>
           <div className="flex flex-wrap gap-3 border-t border-[#E5E2D9] pt-4">
-            <button type="button" onClick={rep.runExcel} className="bg-[#173D32] px-4 py-2 text-xs font-semibold text-[#F8F7F2]">
+            <button type="button" onClick={rep.runExcel} className="bg-[#174D3F] px-4 py-2 text-xs font-semibold text-[#F7F4ED]">
               Export Excel (.xlsx)
             </button>
-            <button type="button" onClick={rep.runPdf} className="border border-[#173D32] px-4 py-2 text-xs font-semibold text-[#173D32]">
+            <button type="button" onClick={rep.runPdf} className="border border-[#174D3F] px-4 py-2 text-xs font-semibold text-[#174D3F]">
               Export PDF
             </button>
           </div>
@@ -182,35 +182,48 @@ export function StaffAndAuditModule({
   const [uid, setUid] = useState('');
   const [email, setEmail] = useState('');
   const [displayName, setDisplayName] = useState('');
-  const [role, setRole] = useState<StaffRole>('staff');
+  const [role, setRole] = useState<StaffRole>('reservation_executive');
   const [isActive, setIsActive] = useState(true);
   const [notice, setNotice] = useState('');
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!uid.trim() || !email.trim() || !displayName.trim()) return;
-    await saveProfile({ uid: uid.trim(), email, displayName, role, isActive });
-    setNotice('Staff profile saved.');
-    setUid('');
-    setEmail('');
-    setDisplayName('');
-    await onRefresh();
+    try {
+      await saveProfile({ uid: uid.trim(), email, displayName, role, isActive });
+      setNotice('Staff profile saved.');
+      setUid('');
+      setEmail('');
+      setDisplayName('');
+      await onRefresh();
+    } catch (err) {
+      setNotice(`Error: ${err instanceof Error ? err.message : 'Unable to save staff profile.'}`);
+    }
   };
 
   return (
     <div className="space-y-8">
-      {notice && <div className="border border-[#D6BD88] bg-white px-4 py-3 text-sm text-[#173D32]">{notice}</div>}
+      {notice && <div className="border border-[#C6A66B] bg-white px-4 py-3 text-sm text-[#174D3F]">{notice}</div>}
 
       <form onSubmit={handleSave} className="border border-[#E5E2D9] bg-white p-6 space-y-4">
-        <h2 className="font-serif-display text-2xl text-[#173D32]">Authorize Staff Member</h2>
-        <p className="text-xs text-[#5A625D]">Grant role-based access to reservation staff or additional administrators using their Firebase Auth UID and verified email.</p>
+        <h2 className="font-serif-display text-2xl text-[#174D3F]">Authorize Staff Member</h2>
+        <p className="text-xs text-[#5A625D]">
+          Grant role-based access using the user&apos;s Supabase Auth User ID (UUID) and verified email address.
+        </p>
         <div className="grid gap-4 sm:grid-cols-4">
-          <input required placeholder="Firebase Auth UID *" value={uid} onChange={(e) => setUid(e.target.value)} className="border border-[#D9D5CA] px-3 py-2 text-xs font-mono" />
+          <input required placeholder="Supabase Auth User ID (UUID) *" value={uid} onChange={(e) => setUid(e.target.value)} className="border border-[#D9D5CA] px-3 py-2 text-xs font-mono" />
           <input required type="email" placeholder="Verified Email *" value={email} onChange={(e) => setEmail(e.target.value)} className="border border-[#D9D5CA] px-3 py-2 text-xs" />
           <input required placeholder="Display Name *" value={displayName} onChange={(e) => setDisplayName(e.target.value)} className="border border-[#D9D5CA] px-3 py-2 text-xs" />
           <select value={role} onChange={(e) => setRole(e.target.value as StaffRole)} className="border border-[#D9D5CA] px-3 py-2 text-xs">
-            <option value="staff">Reservation Staff</option>
+            <option value="super_admin">Super Admin</option>
             <option value="admin">Administrator</option>
+            <option value="reservation_manager">Reservation Manager</option>
+            <option value="reservation_executive">Reservation Executive</option>
+            <option value="sales_manager">Sales Manager</option>
+            <option value="accounts_manager">Accounts Manager</option>
+            <option value="marketing_executive">Marketing Executive</option>
+            <option value="hotel_partner">Hotel Partner</option>
+            <option value="travel_agent">Travel Agent (B2B)</option>
           </select>
         </div>
         <div className="flex items-center justify-between">
@@ -218,13 +231,13 @@ export function StaffAndAuditModule({
             <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
             Active account
           </label>
-          <button type="submit" className="bg-[#173D32] px-5 py-2 text-xs font-semibold text-[#F8F7F2]">Save Staff Access</button>
+          <button type="submit" className="bg-[#174D3F] px-5 py-2 text-xs font-semibold text-[#F7F4ED]">Save Staff Access</button>
         </div>
       </form>
 
       <div className="border border-[#E5E2D9] bg-white overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-[#E5E2D9] bg-[#F8F7F2] font-semibold text-[#5A625D]">
+          <thead className="border-b border-[#E5E2D9] bg-[#F7F4ED] font-semibold text-[#5A625D]">
             <tr>
               <th className="px-4 py-3">Name</th>
               <th className="px-4 py-3">Email</th>
@@ -251,10 +264,10 @@ export function StaffAndAuditModule({
 
       <div className="border border-[#E5E2D9] bg-white overflow-x-auto">
         <div className="border-b border-[#E5E2D9] px-5 py-4">
-          <h3 className="font-serif-display text-2xl text-[#173D32]">Immutable Audit Logs</h3>
+          <h3 className="font-serif-display text-2xl text-[#174D3F]">Immutable Audit Logs</h3>
         </div>
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-[#E5E2D9] bg-[#F8F7F2] font-semibold text-[#5A625D]">
+          <thead className="border-b border-[#E5E2D9] bg-[#F7F4ED] font-semibold text-[#5A625D]">
             <tr>
               <th className="px-4 py-3">Date</th>
               <th className="px-4 py-3">Actor</th>
@@ -300,6 +313,8 @@ export function WebsiteContentModule({
       await saveSitePageContent(form);
       setNotice('Website content saved and published.');
       await onSaved();
+    } catch (err) {
+      setNotice(`Error: ${err instanceof Error ? err.message : 'Unable to save content.'}`);
     } finally {
       setSaving(false);
     }
@@ -307,8 +322,8 @@ export function WebsiteContentModule({
 
   return (
     <form onSubmit={handleSave} className="border border-[#E5E2D9] bg-white p-6 space-y-5">
-      {notice && <div className="border border-[#D6BD88] bg-[#F8F7F2] px-4 py-3 text-sm text-[#173D32]">{notice}</div>}
-      <h2 className="font-serif-display text-2xl text-[#173D32]">Editable Website Content</h2>
+      {notice && <div className="border border-[#C6A66B] bg-[#F7F4ED] px-4 py-3 text-sm text-[#174D3F]">{notice}</div>}
+      <h2 className="font-serif-display text-2xl text-[#174D3F]">Editable Website Content</h2>
       {(
         [
           ['heroHeadline', 'Homepage Hero Headline', 2],
@@ -320,10 +335,12 @@ export function WebsiteContentModule({
           ['servicesIntro', 'Services Introduction', 2],
           ['privacyPolicyText', 'Privacy Policy', 4],
           ['termsText', 'Terms & Conditions', 4],
+          ['cancellationPolicyText', 'Cancellation Policy', 4],
+          ['cookiePolicyText', 'Cookie Policy', 4],
         ] as [keyof SitePageContent, string, number][]
       ).map(([key, label, rows]) => (
         <div key={key}>
-          <label className="block text-xs font-medium text-[#252A27]">{label}</label>
+          <label className="block text-xs font-medium text-[#202622]">{label}</label>
           <textarea
             rows={rows}
             value={(form[key] as string) || ''}
@@ -332,7 +349,7 @@ export function WebsiteContentModule({
           />
         </div>
       ))}
-      <button type="submit" disabled={saving} className="bg-[#173D32] px-6 py-2.5 text-xs font-semibold text-[#F8F7F2]">
+      <button type="submit" disabled={saving} className="bg-[#174D3F] px-6 py-2.5 text-xs font-semibold text-[#F7F4ED]">
         {saving ? 'Publishing…' : 'Save & Publish Content'}
       </button>
     </form>
@@ -357,6 +374,8 @@ export function SettingsModule({
       await saveSiteSettings(form);
       setNotice('Official contact details & settings updated.');
       await onSaved();
+    } catch (err) {
+      setNotice(`Error: ${err instanceof Error ? err.message : 'Unable to save settings.'}`);
     } finally {
       setSaving(false);
     }
@@ -364,8 +383,8 @@ export function SettingsModule({
 
   return (
     <form onSubmit={handleSave} className="border border-[#E5E2D9] bg-white p-6 space-y-5">
-      {notice && <div className="border border-[#D6BD88] bg-[#F8F7F2] px-4 py-3 text-sm text-[#173D32]">{notice}</div>}
-      <h2 className="font-serif-display text-2xl text-[#173D32]">Official Contact Details &amp; Settings</h2>
+      {notice && <div className="border border-[#C6A66B] bg-[#F7F4ED] px-4 py-3 text-sm text-[#174D3F]">{notice}</div>}
+      <h2 className="font-serif-display text-2xl text-[#174D3F]">Official Contact Details &amp; Settings</h2>
       <p className="text-xs text-[#5A625D]">
         Replace placeholders with your official C4 Hospitality contact details. Adding an official WhatsApp number activates direct WhatsApp enquiry buttons across the website.
       </p>
@@ -386,7 +405,7 @@ export function SettingsModule({
           ] as [keyof SiteSettings, string][]
         ).map(([key, label]) => (
           <div key={key}>
-            <label className="block text-xs font-medium text-[#252A27]">{label}</label>
+            <label className="block text-xs font-medium text-[#202622]">{label}</label>
             <input
               value={(form[key] as string) || ''}
               onChange={(e) => setForm({ ...form, [key]: e.target.value })}
@@ -394,9 +413,21 @@ export function SettingsModule({
             />
           </div>
         ))}
+        <div>
+          <label className="block text-xs font-medium text-[#202622]">Default Hotel Commission (%)</label>
+          <input
+            type="number"
+            min={0}
+            max={100}
+            step="0.5"
+            value={form.defaultCommissionPercent ?? 15}
+            onChange={(e) => setForm({ ...form, defaultCommissionPercent: Number(e.target.value) })}
+            className="mt-1 w-full border border-[#D9D5CA] px-3 py-2 text-xs tabular-nums"
+          />
+        </div>
       </div>
       <div>
-        <label className="block text-xs font-medium text-[#252A27]">Registered Office Address</label>
+        <label className="block text-xs font-medium text-[#202622]">Registered Office Address</label>
         <textarea
           rows={2}
           value={form.officeAddress}
@@ -404,16 +435,36 @@ export function SettingsModule({
           className="mt-1 w-full border border-[#D9D5CA] px-3 py-2 text-xs"
         />
       </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className="block text-xs font-medium text-[#202622]">Booking Policy Summary (shown on PDF vouchers)</label>
+          <textarea
+            rows={3}
+            value={form.bookingPolicySummary}
+            onChange={(e) => setForm({ ...form, bookingPolicySummary: e.target.value })}
+            className="mt-1 w-full border border-[#D9D5CA] px-3 py-2 text-xs"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-[#202622]">Cancellation Policy Summary (PDF quotations &amp; hotel pages)</label>
+          <textarea
+            rows={3}
+            value={form.cancellationPolicySummary || ''}
+            onChange={(e) => setForm({ ...form, cancellationPolicySummary: e.target.value })}
+            className="mt-1 w-full border border-[#D9D5CA] px-3 py-2 text-xs"
+          />
+        </div>
+      </div>
       <div>
-        <label className="block text-xs font-medium text-[#252A27]">Booking Policy Summary (shown on PDF vouchers)</label>
+        <label className="block text-xs font-medium text-[#202622]">Payment Terms Summary (PDF quotations)</label>
         <textarea
-          rows={3}
-          value={form.bookingPolicySummary}
-          onChange={(e) => setForm({ ...form, bookingPolicySummary: e.target.value })}
+          rows={2}
+          value={form.paymentTermsSummary || ''}
+          onChange={(e) => setForm({ ...form, paymentTermsSummary: e.target.value })}
           className="mt-1 w-full border border-[#D9D5CA] px-3 py-2 text-xs"
         />
       </div>
-      <button type="submit" disabled={saving} className="bg-[#173D32] px-6 py-2.5 text-xs font-semibold text-[#F8F7F2]">
+      <button type="submit" disabled={saving} className="bg-[#174D3F] px-6 py-2.5 text-xs font-semibold text-[#F7F4ED]">
         {saving ? 'Saving…' : 'Save Settings'}
       </button>
     </form>

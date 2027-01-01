@@ -7,13 +7,15 @@ import {
   formatTimestamp,
   updateEnquiry,
 } from '../../lib/db';
-import { buildWhatsAppUrl } from '../../utils/hospitality';
+import { buildWhatsAppUrl, calculateStayTariff } from '../../utils/hospitality';
 import type {
   Booking,
   Enquiry,
   EnquiryStatus,
   Hotel,
+  HotelRate,
   InternalNote,
+  RoomCategory,
   StaffProfile,
 } from '../../types/hospitality';
 
@@ -30,6 +32,8 @@ interface EnquiriesModuleProps {
   enquiries: Enquiry[];
   bookings: Booking[];
   hotels: Hotel[];
+  rooms: RoomCategory[];
+  rates: HotelRate[];
   staff: StaffProfile[];
   isAdmin: boolean;
   onRefresh: () => Promise<void>;
@@ -37,8 +41,9 @@ interface EnquiriesModuleProps {
 
 export function EnquiriesModule({
   enquiries,
-  bookings,
   hotels,
+  rooms,
+  rates,
   staff,
   isAdmin,
   onRefresh,
@@ -55,6 +60,7 @@ export function EnquiriesModule({
   const [editAssigned, setEditAssigned] = useState('');
   const [editRemarks, setEditRemarks] = useState('');
   const [converting, setConverting] = useState(false);
+  const [convertRoomId, setConvertRoomId] = useState('');
   const [convertTotal, setConvertTotal] = useState('0');
   const [convertAdvance, setConvertAdvance] = useState('0');
   const [convertB2b, setConvertB2b] = useState('0');
@@ -81,6 +87,10 @@ export function EnquiriesModule({
     setEditFollowUp(enq.followUpDate || '');
     setEditAssigned(enq.assignedStaffName || '');
     setEditRemarks(enq.remarks || '');
+    const hotelRooms = rooms.filter((r) => r.hotelId === enq.hotelId && r.isActive);
+    const matchedRoom =
+      hotelRooms.find((r) => r.name.toLowerCase() === (enq.roomCategory || '').toLowerCase()) || hotelRooms[0];
+    setConvertRoomId(matchedRoom?.id || '');
     setConverting(false);
     setNotice('');
     try {
@@ -126,35 +136,39 @@ export function EnquiriesModule({
 
   const handleConvert = async () => {
     if (!selected) return;
+    const hotelRooms = rooms.filter((r) => r.hotelId === selected.hotelId && r.isActive);
+    const selectedRoom = hotelRooms.find((r) => r.id === convertRoomId);
+    if (!selectedRoom) {
+      setNotice('Please select a room category before converting to booking.');
+      return;
+    }
     setSaving(true);
     try {
       const hotel = hotels.find((h) => h.id === selected.hotelId);
-      const { bookingRef } = await createBooking(
-        {
-          enquiryId: selected.id,
-          customerName: selected.customerName,
-          customerPhone: selected.mobileNumber,
-          customerWhatsapp: selected.whatsappNumber,
-          customerEmail: selected.email,
-          hotelId: selected.hotelId,
-          hotelName: selected.hotelName,
-          hotelLocation: hotel?.location || '',
-          checkIn: selected.checkIn,
-          checkOut: selected.checkOut,
-          roomCategory: selected.roomCategory,
-          rooms: selected.rooms,
-          adults: selected.adults,
-          children: selected.children,
-          mealPlan: selected.mealPlan,
-          b2bTariff: Number(convertB2b) || 0,
-          totalAmount: Number(convertTotal) || 0,
-          advanceReceived: Number(convertAdvance) || 0,
-          bookingStatus: 'Tentative',
-          remarks: selected.specialRequests || selected.remarks,
-        },
-        bookings,
-      );
-      setNotice(`Converted to booking ${bookingRef}.`);
+      const { bookingRef } = await createBooking({
+        enquiryId: selected.id,
+        customerName: selected.customerName,
+        customerPhone: selected.mobileNumber,
+        customerWhatsapp: selected.whatsappNumber,
+        customerEmail: selected.email,
+        hotelId: selected.hotelId,
+        hotelName: selected.hotelName,
+        hotelLocation: hotel?.location || '',
+        roomId: selectedRoom.id,
+        roomCategory: selectedRoom.name,
+        checkIn: selected.checkIn,
+        checkOut: selected.checkOut,
+        rooms: selected.rooms,
+        adults: selected.adults,
+        children: selected.children,
+        mealPlan: selected.mealPlan,
+        b2bTariff: Number(convertB2b) || 0,
+        totalAmount: Number(convertTotal) || 0,
+        advanceReceived: Number(convertAdvance) || 0,
+        bookingStatus: Number(convertAdvance) > 0 ? 'Confirmed' : 'Tentative',
+        remarks: selected.specialRequests || selected.remarks,
+      });
+      setNotice(`Converted to booking ${bookingRef} with inventory lock.`);
       setConverting(false);
       setSelected(null);
       await onRefresh();
@@ -163,6 +177,38 @@ export function EnquiriesModule({
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleEstimateConversionTariff = () => {
+    if (!selected) return;
+    const selectedRoom = rooms.find((r) => r.id === convertRoomId);
+    const rate = rates.find(
+      (rt) =>
+        rt.hotelId === selected.hotelId &&
+        (!selectedRoom ||
+          rt.roomCategoryId === selectedRoom.id ||
+          rt.roomCategoryName.toLowerCase() === selectedRoom.name.toLowerCase()) &&
+        rt.validFrom <= selected.checkIn &&
+        rt.validUntil >= selected.checkIn,
+    );
+    if (!rate) {
+      setNotice('No active B2B contract rate matches this enquiry date and room.');
+      return;
+    }
+    const calc = calculateStayTariff({
+      checkIn: selected.checkIn,
+      checkOut: selected.checkOut,
+      rooms: selected.rooms,
+      weekdayRate: rate.weekdayRate,
+      weekendRate: rate.weekendRate,
+      extraBeds: 0,
+      extraBedRate: rate.extraBedRate || 0,
+      taxPercent: rate.taxPercent,
+    });
+    const markupFactor = 1 + (rate.agentMarkupPercent ?? 10) / 100;
+    setConvertB2b(String(Math.round(calc.grandTotal)));
+    setConvertTotal(String(Math.round(calc.grandTotal * markupFactor)));
+    setNotice(`Estimated tariff from ${rate.season} rate.`);
   };
 
   const handleDelete = async (enq: Enquiry) => {
@@ -176,7 +222,7 @@ export function EnquiriesModule({
   return (
     <div className="space-y-6">
       {notice && (
-        <div className="border border-[#D6BD88] bg-white px-4 py-3 text-sm text-[#173D32]">
+        <div className="border border-[#C6A66B] bg-white px-4 py-3 text-sm text-[#174D3F]">
           {notice}
         </div>
       )}
@@ -225,7 +271,7 @@ export function EnquiriesModule({
       {/* Table */}
       <div className="border border-[#E5E2D9] bg-white overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-[#E5E2D9] bg-[#F8F7F2] font-semibold text-[#5A625D]">
+          <thead className="border-b border-[#E5E2D9] bg-[#F7F4ED] font-semibold text-[#5A625D]">
             <tr>
               <th className="px-4 py-3">Enquiry ID</th>
               <th className="px-4 py-3">Received</th>
@@ -248,8 +294,8 @@ export function EnquiriesModule({
               </tr>
             ) : (
               filtered.map((enq) => (
-                <tr key={enq.id} className="hover:bg-[#F8F7F2]/60">
-                  <td className="px-4 py-3 font-mono text-[#173D32]">{enq.referenceNumber}</td>
+                <tr key={enq.id} className="hover:bg-[#F7F4ED]/60">
+                  <td className="px-4 py-3 font-mono text-[#174D3F]">{enq.referenceNumber}</td>
                   <td className="px-4 py-3 tabular-nums text-[#5A625D]">{formatTimestamp(enq.createdAt)}</td>
                   <td className="px-4 py-3 font-medium">{enq.customerName}</td>
                   <td className="px-4 py-3 tabular-nums">{enq.mobileNumber}</td>
@@ -260,7 +306,7 @@ export function EnquiriesModule({
                   <td className="px-4 py-3 text-right tabular-nums">
                     {enq.rooms}R · {enq.adults}A/{enq.children}C
                   </td>
-                  <td className="px-4 py-3 font-medium text-[#173D32]">{enq.status}</td>
+                  <td className="px-4 py-3 font-medium text-[#174D3F]">{enq.status}</td>
                   <td className="px-4 py-3 text-[#5A625D]">
                     {enq.assignedStaffName || 'Unassigned'}
                     {enq.followUpDate ? ` · ${enq.followUpDate}` : ''}
@@ -269,7 +315,7 @@ export function EnquiriesModule({
                     <button
                       type="button"
                       onClick={() => openEnquiry(enq)}
-                      className="font-semibold text-[#173D32] hover:underline"
+                      className="font-semibold text-[#174D3F] hover:underline"
                     >
                       Manage
                     </button>
@@ -292,15 +338,15 @@ export function EnquiriesModule({
 
       {/* Selected Enquiry Drawer/Panel */}
       {selected && (
-        <div className="border border-[#173D32] bg-white p-6 space-y-6">
+        <div className="border border-[#174D3F] bg-white p-6 space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E5E2D9] pb-4">
             <div>
               <p className="font-mono text-xs text-[#8A7548]">{selected.referenceNumber}</p>
-              <h2 className="font-serif-display text-3xl text-[#173D32]">{selected.customerName}</h2>
+              <h2 className="font-serif-display text-3xl text-[#174D3F]">{selected.customerName}</h2>
               <p className="mt-1 text-xs text-[#5A625D]">
                 {selected.hotelName} · {selected.checkIn} to {selected.checkOut} · {selected.rooms} room(s) · {selected.adults} adults · {selected.children} children
               </p>
-              <p className="mt-1 text-xs text-[#252A27]">
+              <p className="mt-1 text-xs text-[#202622]">
                 Mobile: {selected.mobileNumber} · Email: {selected.email}
                 {selected.whatsappNumber ? ` · WhatsApp: ${selected.whatsappNumber}` : ''}
               </p>
@@ -317,7 +363,7 @@ export function EnquiriesModule({
                   )!}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="border border-[#173D32] px-3 py-2 text-xs font-semibold text-[#173D32]"
+                  className="border border-[#174D3F] px-3 py-2 text-xs font-semibold text-[#174D3F]"
                 >
                   WhatsApp Guest
                 </a>
@@ -326,7 +372,7 @@ export function EnquiriesModule({
                 <button
                   type="button"
                   onClick={() => setConverting((prev) => !prev)}
-                  className="bg-[#D6BD88] px-4 py-2 text-xs font-semibold text-[#102A23]"
+                  className="bg-[#C6A66B] px-4 py-2 text-xs font-semibold text-[#123C32]"
                 >
                   Convert to Booking
                 </button>
@@ -342,15 +388,42 @@ export function EnquiriesModule({
           </div>
 
           {selected.specialRequests && (
-            <p className="text-sm text-[#252A27]">
+            <p className="text-sm text-[#202622]">
               <span className="font-semibold">Guest Request:</span> {selected.specialRequests}
             </p>
           )}
 
           {converting && (
-            <div className="border border-[#D6BD88] bg-[#F8F7F2] p-5 space-y-4">
-              <h3 className="font-serif-display text-2xl text-[#173D32]">Convert Enquiry to Booking</h3>
-              <div className="grid gap-4 sm:grid-cols-3">
+            <div className="border border-[#C6A66B] bg-[#F7F4ED] p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-serif-display text-2xl text-[#174D3F]">Convert Enquiry to Booking</h3>
+                <button
+                  type="button"
+                  onClick={handleEstimateConversionTariff}
+                  className="border border-[#174D3F] bg-white px-3 py-1.5 text-xs font-semibold text-[#174D3F]"
+                >
+                  Estimate From B2B Rate
+                </button>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-4">
+                <div>
+                  <label className="block text-xs font-medium">Room Category *</label>
+                  <select
+                    required
+                    value={convertRoomId}
+                    onChange={(e) => setConvertRoomId(e.target.value)}
+                    className="mt-1 w-full border border-[#D9D5CA] bg-white px-3 py-2 text-xs"
+                  >
+                    <option value="">Select Room…</option>
+                    {rooms
+                      .filter((r) => r.hotelId === selected.hotelId && r.isActive)
+                      .map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.name} ({r.totalInventory} total)
+                        </option>
+                      ))}
+                  </select>
+                </div>
                 <div>
                   <label className="block text-xs font-medium">Confidential B2B Tariff (INR)</label>
                   <input
@@ -384,18 +457,18 @@ export function EnquiriesModule({
               </div>
               <button
                 type="button"
-                disabled={saving}
+                disabled={saving || !convertRoomId}
                 onClick={handleConvert}
-                className="bg-[#173D32] px-5 py-2.5 text-xs font-semibold text-[#F8F7F2]"
+                className="bg-[#174D3F] px-5 py-2.5 text-xs font-semibold text-[#F7F4ED] disabled:opacity-50"
               >
-                {saving ? 'Converting…' : 'Create Tentative Booking'}
+                {saving ? 'Converting…' : 'Confirm & Lock Inventory'}
               </button>
             </div>
           )}
 
           <div className="grid gap-6 lg:grid-cols-2">
             <div className="space-y-4">
-              <h3 className="font-serif-display text-xl text-[#173D32]">Update Enquiry</h3>
+              <h3 className="font-serif-display text-xl text-[#174D3F]">Update Enquiry</h3>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-medium">Status</label>
@@ -448,14 +521,14 @@ export function EnquiriesModule({
                 type="button"
                 disabled={saving}
                 onClick={handleSaveChanges}
-                className="bg-[#173D32] px-5 py-2 text-xs font-semibold text-[#F8F7F2]"
+                className="bg-[#174D3F] px-5 py-2 text-xs font-semibold text-[#F7F4ED]"
               >
                 Save Changes
               </button>
             </div>
 
             <div className="space-y-4">
-              <h3 className="font-serif-display text-xl text-[#173D32]">Internal Notes</h3>
+              <h3 className="font-serif-display text-xl text-[#174D3F]">Internal Notes</h3>
               <div className="flex gap-2">
                 <input
                   type="text"
@@ -468,7 +541,7 @@ export function EnquiriesModule({
                   type="button"
                   disabled={saving || !noteText.trim()}
                   onClick={handleAddNote}
-                  className="border border-[#173D32] px-4 py-2 text-xs font-semibold text-[#173D32]"
+                  className="border border-[#174D3F] px-4 py-2 text-xs font-semibold text-[#174D3F]"
                 >
                   Add
                 </button>
@@ -479,7 +552,7 @@ export function EnquiriesModule({
                 ) : (
                   notes.map((n) => (
                     <div key={n.id} className="py-2.5 text-xs">
-                      <p className="text-[#252A27]">{n.content}</p>
+                      <p className="text-[#202622]">{n.content}</p>
                       <p className="mt-1 text-[11px] text-[#5A625D]">
                         {n.authorName} · {formatTimestamp(n.createdAt)}
                       </p>

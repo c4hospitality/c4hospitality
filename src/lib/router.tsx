@@ -105,6 +105,10 @@ export function updateDocumentSeo({
     el.setAttribute('content', content);
   };
 
+  const isPrivateRoute =
+    path === '/admin' || path.startsWith('/admin/') || path === '/b2b' || path.startsWith('/b2b/');
+  setMeta('meta[name="robots"]', 'name', 'robots', isPrivateRoute ? 'noindex, nofollow' : 'index, follow');
+
   setMeta('meta[name="description"]', 'name', 'description', description);
   setMeta('meta[property="og:title"]', 'property', 'og:title', title);
   setMeta('meta[property="og:description"]', 'property', 'og:description', description);

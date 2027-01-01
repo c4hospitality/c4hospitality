@@ -53,29 +53,40 @@ export function B2BRatesModule({
     e.preventDefault();
     if (!editing || !editing.hotelId || !editing.roomCategoryName) return;
     const h = hotels.find((x) => x.id === editing.hotelId);
-    await saveHotelRate({
-      id: editing.id,
-      hotelId: editing.hotelId,
-      hotelName: h?.name || editing.hotelName,
-      roomCategoryId: editing.roomCategoryId,
-      roomCategoryName: editing.roomCategoryName,
-      season: editing.season || 'Standard',
-      validFrom: editing.validFrom || '',
-      validUntil: editing.validUntil || '',
-      weekdayRate: Number(editing.weekdayRate) || 0,
-      weekendRate: Number(editing.weekendRate) || 0,
-      mealPlan: editing.mealPlan || 'CP',
-      extraBedRate: editing.extraBedRate,
-      childWithBedRate: editing.childWithBedRate,
-      childWithoutBedRate: editing.childWithoutBedRate,
-      taxPercent: Number(editing.taxPercent) || 0,
-      currency: editing.currency || 'INR',
-      specialConditions: editing.specialConditions,
-      remarks: editing.remarks,
-    });
-    setNotice('Confidential B2B rate saved.');
-    setEditing(null);
-    await onRefresh();
+    try {
+      await saveHotelRate({
+        id: editing.id,
+        hotelId: editing.hotelId,
+        hotelName: h?.name || editing.hotelName,
+        roomCategoryId: editing.roomCategoryId,
+        roomCategoryName: editing.roomCategoryName,
+        season: editing.season || 'Standard',
+        validFrom: editing.validFrom || '',
+        validUntil: editing.validUntil || '',
+        singleRate: editing.singleRate,
+        weekdayRate: Number(editing.weekdayRate) || 0,
+        weekendRate: Number(editing.weekendRate) || 0,
+        tripleRate: editing.tripleRate,
+        mealPlan: editing.mealPlan || 'CP',
+        extraBedRate: editing.extraBedRate,
+        adultSupplement: editing.adultSupplement,
+        peakSupplement: editing.peakSupplement,
+        galaDinnerSupplement: editing.galaDinnerSupplement,
+        childWithBedRate: editing.childWithBedRate,
+        childWithoutBedRate: editing.childWithoutBedRate,
+        agentMarkupPercent: Number(editing.agentMarkupPercent ?? 10),
+        taxPercent: Number(editing.taxPercent) || 0,
+        currency: editing.currency || 'INR',
+        specialConditions: editing.specialConditions,
+        remarks: editing.remarks,
+        approvalStatus: editing.approvalStatus || 'approved',
+      });
+      setNotice('Confidential B2B rate saved (change logged to rate history).');
+      setEditing(null);
+      await onRefresh();
+    } catch (err) {
+      setNotice(`Error: ${err instanceof Error ? err.message : 'Unable to save B2B rate.'}`);
+    }
   };
 
   const handleBulkUpdate = async () => {
@@ -97,11 +108,11 @@ export function B2BRatesModule({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border border-[#D6BD88] bg-[#102A23] px-5 py-4 text-[#F8F7F2]">
+      <div className="flex flex-wrap items-center justify-between gap-4 border border-[#C6A66B] bg-[#123C32] px-5 py-4 text-[#F7F4ED]">
         <div className="flex items-center gap-3">
-          <Lock className="h-5 w-5 text-[#D6BD88] shrink-0" />
+          <Lock className="h-5 w-5 text-[#C6A66B] shrink-0" />
           <p className="text-xs leading-relaxed">
-            <strong className="text-[#D6BD88]">Confidential B2B Contracts:</strong> Supplier rates stored here are strictly protected by database security rules and are never exposed on the public website or guest vouchers.
+            <strong className="text-[#C6A66B]">Confidential B2B Contracts:</strong> Supplier rates stored here are strictly protected by database security rules and are never exposed on the public website or guest vouchers.
           </p>
         </div>
         <div className="flex gap-2">
@@ -128,7 +139,7 @@ export function B2BRatesModule({
                 })),
               )
             }
-            className="border border-[#D6BD88]/60 px-3 py-1.5 text-xs text-[#D6BD88]"
+            className="border border-[#C6A66B]/60 px-3 py-1.5 text-xs text-[#C6A66B]"
           >
             Export Excel
           </button>
@@ -152,14 +163,14 @@ export function B2BRatesModule({
                 ]),
               )
             }
-            className="border border-[#F8F7F2]/40 px-3 py-1.5 text-xs text-[#F8F7F2]"
+            className="border border-[#F7F4ED]/40 px-3 py-1.5 text-xs text-[#F7F4ED]"
           >
             Export PDF
           </button>
         </div>
       </div>
 
-      {notice && <div className="border border-[#D6BD88] bg-white px-4 py-3 text-sm text-[#173D32]">{notice}</div>}
+      {notice && <div className="border border-[#C6A66B] bg-white px-4 py-3 text-sm text-[#174D3F]">{notice}</div>}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border border-[#E5E2D9] bg-white p-4">
         <div className="flex flex-wrap items-center gap-3">
@@ -176,7 +187,7 @@ export function B2BRatesModule({
                 onChange={(e) => setBulkPct(e.target.value)}
                 className="w-28 border border-[#D9D5CA] px-2.5 py-2 text-xs tabular-nums"
               />
-              <button type="button" onClick={handleBulkUpdate} className="border border-[#173D32] px-3 py-2 text-xs font-semibold text-[#173D32]">
+              <button type="button" onClick={handleBulkUpdate} className="border border-[#174D3F] px-3 py-2 text-xs font-semibold text-[#174D3F]">
                 Apply Bulk
               </button>
             </div>
@@ -199,7 +210,7 @@ export function B2BRatesModule({
                 currency: 'INR',
               })
             }
-            className="bg-[#173D32] px-4 py-2 text-xs font-semibold text-[#F8F7F2]"
+            className="bg-[#174D3F] px-4 py-2 text-xs font-semibold text-[#F7F4ED]"
           >
             Add B2B Rate
           </button>
@@ -207,8 +218,8 @@ export function B2BRatesModule({
       </div>
 
       {editing && (
-        <form onSubmit={handleSave} className="border border-[#173D32] bg-white p-6 space-y-4">
-          <h2 className="font-serif-display text-2xl text-[#173D32]">
+        <form onSubmit={handleSave} className="border border-[#174D3F] bg-white p-6 space-y-4">
+          <h2 className="font-serif-display text-2xl text-[#174D3F]">
             {editing.id ? 'Edit B2B Rate' : 'New Confidential B2B Rate'}
           </h2>
           <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -252,8 +263,20 @@ export function B2BRatesModule({
               <input required type="number" min={0} value={editing.weekendRate ?? 0} onChange={(e) => setEditing({ ...editing, weekendRate: Number(e.target.value) })} className="mt-1 w-full border border-[#D9D5CA] px-3 py-2 text-xs tabular-nums" />
             </div>
             <div>
+              <label className="block text-[11px] text-[#5A625D]">Single Rate</label>
+              <input type="number" min={0} value={editing.singleRate ?? ''} onChange={(e) => setEditing({ ...editing, singleRate: e.target.value ? Number(e.target.value) : undefined })} className="mt-1 w-full border border-[#D9D5CA] px-3 py-2 text-xs tabular-nums" />
+            </div>
+            <div>
+              <label className="block text-[11px] text-[#5A625D]">Triple Rate</label>
+              <input type="number" min={0} value={editing.tripleRate ?? ''} onChange={(e) => setEditing({ ...editing, tripleRate: e.target.value ? Number(e.target.value) : undefined })} className="mt-1 w-full border border-[#D9D5CA] px-3 py-2 text-xs tabular-nums" />
+            </div>
+            <div>
               <label className="block text-[11px] text-[#5A625D]">Extra Bed Rate</label>
               <input type="number" min={0} value={editing.extraBedRate ?? ''} onChange={(e) => setEditing({ ...editing, extraBedRate: e.target.value ? Number(e.target.value) : undefined })} className="mt-1 w-full border border-[#D9D5CA] px-3 py-2 text-xs tabular-nums" />
+            </div>
+            <div>
+              <label className="block text-[11px] text-[#5A625D]">Adult Supplement</label>
+              <input type="number" min={0} value={editing.adultSupplement ?? ''} onChange={(e) => setEditing({ ...editing, adultSupplement: e.target.value ? Number(e.target.value) : undefined })} className="mt-1 w-full border border-[#D9D5CA] px-3 py-2 text-xs tabular-nums" />
             </div>
             <div>
               <label className="block text-[11px] text-[#5A625D]">Child With Bed</label>
@@ -264,8 +287,29 @@ export function B2BRatesModule({
               <input type="number" min={0} value={editing.childWithoutBedRate ?? ''} onChange={(e) => setEditing({ ...editing, childWithoutBedRate: e.target.value ? Number(e.target.value) : undefined })} className="mt-1 w-full border border-[#D9D5CA] px-3 py-2 text-xs tabular-nums" />
             </div>
             <div>
+              <label className="block text-[11px] text-[#5A625D]">Peak Supplement</label>
+              <input type="number" min={0} value={editing.peakSupplement ?? ''} onChange={(e) => setEditing({ ...editing, peakSupplement: e.target.value ? Number(e.target.value) : undefined })} className="mt-1 w-full border border-[#D9D5CA] px-3 py-2 text-xs tabular-nums" />
+            </div>
+            <div>
+              <label className="block text-[11px] text-[#5A625D]">Gala Dinner Supplement</label>
+              <input type="number" min={0} value={editing.galaDinnerSupplement ?? ''} onChange={(e) => setEditing({ ...editing, galaDinnerSupplement: e.target.value ? Number(e.target.value) : undefined })} className="mt-1 w-full border border-[#D9D5CA] px-3 py-2 text-xs tabular-nums" />
+            </div>
+            <div>
+              <label className="block text-[11px] text-[#5A625D]">B2B Agent Markup %</label>
+              <input type="number" min={0} max={200} step="0.5" value={editing.agentMarkupPercent ?? 10} onChange={(e) => setEditing({ ...editing, agentMarkupPercent: Number(e.target.value) })} className="mt-1 w-full border border-[#D9D5CA] px-3 py-2 text-xs tabular-nums" />
+            </div>
+            <div>
               <label className="block text-[11px] text-[#5A625D]">Applicable Tax %</label>
               <input required type="number" min={0} max={100} value={editing.taxPercent ?? 0} onChange={(e) => setEditing({ ...editing, taxPercent: Number(e.target.value) })} className="mt-1 w-full border border-[#D9D5CA] px-3 py-2 text-xs tabular-nums" />
+            </div>
+            <div>
+              <label className="block text-[11px] text-[#5A625D]">Approval Status</label>
+              <select value={editing.approvalStatus || 'approved'} onChange={(e) => setEditing({ ...editing, approvalStatus: e.target.value as HotelRate['approvalStatus'] })} className="mt-1 w-full border border-[#D9D5CA] px-3 py-2 text-xs">
+                <option value="approved">Approved (Active)</option>
+                <option value="pending">Pending Review</option>
+                <option value="draft">Draft</option>
+                <option value="archived">Archived</option>
+              </select>
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -273,7 +317,7 @@ export function B2BRatesModule({
             <input placeholder="Internal remarks" value={editing.remarks || ''} onChange={(e) => setEditing({ ...editing, remarks: e.target.value })} className="border border-[#D9D5CA] px-3 py-2 text-xs" />
           </div>
           <div className="flex gap-3">
-            <button type="submit" className="bg-[#173D32] px-5 py-2 text-xs font-semibold text-[#F8F7F2]">Save Rate</button>
+            <button type="submit" className="bg-[#174D3F] px-5 py-2 text-xs font-semibold text-[#F7F4ED]">Save Rate</button>
             <button type="button" onClick={() => setEditing(null)} className="border border-[#E5E2D9] px-5 py-2 text-xs">Cancel</button>
           </div>
         </form>
@@ -281,7 +325,7 @@ export function B2BRatesModule({
 
       <div className="border border-[#E5E2D9] bg-white overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-[#E5E2D9] bg-[#F8F7F2] font-semibold text-[#5A625D]">
+          <thead className="border-b border-[#E5E2D9] bg-[#F7F4ED] font-semibold text-[#5A625D]">
             <tr>
               <th className="px-4 py-3">Hotel</th>
               <th className="px-4 py-3">Room Category</th>
@@ -300,7 +344,7 @@ export function B2BRatesModule({
             ) : (
               filtered.map((r) => (
                 <tr key={r.id}>
-                  <td className="px-4 py-3 font-medium text-[#173D32]">{r.hotelName || r.hotelId}</td>
+                  <td className="px-4 py-3 font-medium text-[#174D3F]">{r.hotelName || r.hotelId}</td>
                   <td className="px-4 py-3">{r.roomCategoryName}</td>
                   <td className="px-4 py-3">{r.season}</td>
                   <td className="px-4 py-3 tabular-nums whitespace-nowrap">{r.validFrom} → {r.validUntil}</td>
@@ -311,7 +355,7 @@ export function B2BRatesModule({
                   <td className="px-4 py-3 text-right space-x-3 whitespace-nowrap">
                     {isAdmin && (
                       <>
-                        <button type="button" onClick={() => setEditing(r)} className="font-semibold text-[#173D32]">Edit</button>
+                        <button type="button" onClick={() => setEditing(r)} className="font-semibold text-[#174D3F]">Edit</button>
                         <button type="button" onClick={async () => { if (!window.confirm('Delete this B2B rate?')) return; await deleteHotelRate(r.id, `${r.hotelName} - ${r.roomCategoryName}`); await onRefresh(); }} className="text-[#9B2C2C]">Delete</button>
                       </>
                     )}
@@ -326,7 +370,7 @@ export function B2BRatesModule({
       {/* Quick Internal Tariff Estimator */}
       {rates.length > 0 && (
         <div className="border border-[#E5E2D9] bg-white p-6">
-          <h3 className="font-serif-display text-2xl text-[#173D32]">Internal B2B Quote Calculator</h3>
+          <h3 className="font-serif-display text-2xl text-[#174D3F]">Internal B2B Quote Calculator</h3>
           <div className="mt-4 grid gap-3 sm:grid-cols-5">
             <select value={calcRateId} onChange={(e) => setCalcRateId(e.target.value)} className="border border-[#D9D5CA] px-3 py-2 text-xs sm:col-span-2">
               <option value="">Select Contract Rate…</option>
@@ -344,7 +388,7 @@ export function B2BRatesModule({
             </div>
           </div>
           {calcResult && calcResult.nights > 0 && (
-            <p className="mt-4 text-xs text-[#252A27] tabular-nums">
+            <p className="mt-4 text-xs text-[#202622] tabular-nums">
               {calcResult.nights} night(s) ({calcResult.weekdayNights} weekday, {calcResult.weekendNights} weekend) · Room Subtotal: {formatCurrency(calcResult.roomSubtotal)} · Extras: {formatCurrency(calcResult.extrasSubtotal)} · Tax: {formatCurrency(calcResult.taxAmount)} · <strong>Net B2B Total: {formatCurrency(calcResult.grandTotal)}</strong>
             </p>
           )}

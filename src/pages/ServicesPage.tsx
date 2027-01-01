@@ -61,15 +61,15 @@ export function ServicesPage({ content }: { content: SitePageContent }) {
 
   return (
     <div>
-      <section className="bg-[#102A23] text-[#F8F7F2]">
+      <section className="bg-[#123C32] text-[#F7F4ED]">
         <div className="mx-auto max-w-[1280px] px-6 py-20 lg:px-10">
-          <p className="text-xs font-medium tracking-[0.16em] text-[#D6BD88]">
+          <p className="text-xs font-medium tracking-[0.16em] text-[#C6A66B]">
             Capabilities
           </p>
           <h1 className="mt-3 font-serif-display text-5xl font-medium lg:text-6xl">
             Our Services
           </h1>
-          <p className="mt-4 max-w-2xl text-base text-[#F8F7F2]/80">
+          <p className="mt-4 max-w-2xl text-base text-[#F7F4ED]/80">
             {content.servicesIntro}
           </p>
         </div>
@@ -83,13 +83,13 @@ export function ServicesPage({ content }: { content: SitePageContent }) {
                 <span className="font-mono text-sm text-[#8A7548] tabular-nums">{svc.num}.</span>
               </div>
               <div className="lg:col-span-5">
-                <h2 className="font-serif-display text-3xl text-[#173D32] lg:text-4xl">
+                <h2 className="font-serif-display text-3xl text-[#174D3F] lg:text-4xl">
                   {svc.title}
                 </h2>
               </div>
               <div className="lg:col-span-5">
                 <p className="text-sm leading-relaxed text-[#5A625D]">{svc.description}</p>
-                <ul className="mt-4 space-y-1.5 text-sm text-[#252A27]">
+                <ul className="mt-4 space-y-1.5 text-sm text-[#202622]">
                   {svc.deliverables.map((d) => (
                     <li key={d} className="border-b border-[#E5E2D9]/60 pb-1.5">{d}</li>
                   ))}
@@ -101,7 +101,7 @@ export function ServicesPage({ content }: { content: SitePageContent }) {
 
         <div className="mt-16 flex flex-col justify-between gap-6 border border-[#E5E2D9] bg-white p-8 lg:flex-row lg:items-center lg:p-12">
           <div>
-            <h2 className="font-serif-display text-3xl text-[#173D32]">
+            <h2 className="font-serif-display text-3xl text-[#174D3F]">
               Interested in Representation for Your Hotel?
             </h2>
             <p className="mt-2 text-sm text-[#5A625D]">
@@ -110,7 +110,7 @@ export function ServicesPage({ content }: { content: SitePageContent }) {
           </div>
           <Link
             to="/partner"
-            className="bg-[#173D32] px-6 py-3.5 text-sm font-semibold text-[#F8F7F2] hover:bg-[#102A23] whitespace-nowrap"
+            className="bg-[#174D3F] px-6 py-3.5 text-sm font-semibold text-[#F7F4ED] hover:bg-[#123C32] whitespace-nowrap"
           >
             Partner With Us
           </Link>

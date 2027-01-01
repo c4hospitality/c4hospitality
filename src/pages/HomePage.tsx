@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   ArrowRight,
   Building2,
@@ -242,40 +243,47 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
   return (
     <div>
       {/* Full-Bleed Hero Section with Quick Enquiry Bar (inspired by sumiyashshreehotels.com) */}
-      <section className="relative min-h-[620px] lg:min-h-[680px] flex flex-col justify-end bg-[#102A23] overflow-hidden">
+      <section className="relative min-h-[620px] lg:min-h-[680px] flex flex-col justify-end bg-[#123C32] overflow-hidden">
         <SafeImage
           src={BRAND_IMAGES.hero}
           alt="Luxury Himalayan boutique hotel overlooking misty mountain peaks in Sikkim"
           className="absolute inset-0 h-full w-full object-cover object-center"
           fallbackTitle="C4 Hospitality"
+          loading="eager"
+          fetchPriority="high"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#102A23]/95 via-[#102A23]/55 to-[#102A23]/30"
+          className="absolute inset-0 bg-gradient-to-t from-[#123C32]/95 via-[#123C32]/55 to-[#123C32]/30"
         />
 
-        <div className="relative z-10 mx-auto w-full max-w-[1360px] px-6 pb-10 pt-24 lg:px-10 lg:pb-12">
-          <p className="text-xs font-medium tracking-[0.18em] text-[#D6BD88]">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-10 mx-auto w-full max-w-[1360px] px-6 pb-10 pt-24 lg:px-10 lg:pb-12"
+        >
+          <p className="text-xs font-medium tracking-[0.18em] text-[#C6A66B]">
             Sikkim · Darjeeling · Northeast India
           </p>
-          <h1 className="mt-4 max-w-4xl font-serif-display text-[clamp(2.4rem,4.8vw,4.1rem)] font-medium leading-[1.06] text-[#F8F7F2] [text-wrap:balance]">
+          <h1 className="mt-4 max-w-4xl font-serif-display text-[clamp(2.4rem,4.8vw,4.1rem)] font-medium leading-[1.06] text-[#F7F4ED] [text-wrap:balance]">
             {content.heroHeadline}
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#F8F7F2]/85 sm:text-lg">
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#F7F4ED]/85 sm:text-lg">
             {content.heroSubheadline}
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-4">
             <Link
               to="/hotels"
-              className="inline-flex items-center gap-2 rounded-md bg-[#D6BD88] px-6 py-3 text-sm font-semibold text-[#102A23] transition-colors hover:bg-[#e3cfa2] whitespace-nowrap"
+              className="inline-flex items-center gap-2 rounded-md bg-[#C6A66B] px-6 py-3 text-sm font-semibold text-[#123C32] transition-colors hover:bg-[#e3cfa2] whitespace-nowrap"
             >
               Explore Our Hotels
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               to="/partner"
-              className="inline-flex items-center px-1 py-2 text-sm font-medium text-[#F8F7F2]/90 border-b border-[#F8F7F2]/40 transition-colors hover:border-[#D6BD88] hover:text-[#D6BD88] whitespace-nowrap"
+              className="inline-flex items-center px-1 py-2 text-sm font-medium text-[#F7F4ED]/90 border-b border-[#F7F4ED]/40 transition-colors hover:border-[#C6A66B] hover:text-[#C6A66B] whitespace-nowrap"
             >
               Partner With Us
             </Link>
@@ -285,16 +293,16 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
           <form
             onSubmit={handleQuickEnquiry}
             aria-label="Quick reservation enquiry"
-            className="mt-10 grid overflow-hidden rounded-lg border border-[#F8F7F2]/25 bg-[#102A23]/72 backdrop-blur-md md:grid-cols-12"
+            className="mt-10 grid overflow-hidden rounded-lg border border-[#F7F4ED]/25 bg-[#123C32]/72 backdrop-blur-md md:grid-cols-12"
           >
-            <label className="flex flex-col justify-center border-b border-[#F8F7F2]/15 px-5 py-3.5 md:col-span-3 md:border-b-0 md:border-r">
-              <span className="text-[11px] font-medium tracking-[0.12em] text-[#D6BD88]">
+            <label className="flex flex-col justify-center border-b border-[#F7F4ED]/15 px-5 py-3.5 md:col-span-3 md:border-b-0 md:border-r">
+              <span className="text-[11px] font-medium tracking-[0.12em] text-[#C6A66B]">
                 Select Hotel
               </span>
               <select
                 value={barHotelId}
                 onChange={(e) => setBarHotelId(e.target.value)}
-                className="mt-1 w-full bg-transparent text-sm font-medium text-[#F8F7F2] focus:outline-none [&>option]:text-[#102A23]"
+                className="mt-1 w-full bg-transparent text-sm font-medium text-[#F7F4ED] focus:outline-none [&>option]:text-[#123C32]"
               >
                 {hotels.map((h) => (
                   <option key={h.id} value={h.id}>
@@ -304,8 +312,8 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
               </select>
             </label>
 
-            <label className="flex flex-col justify-center border-b border-[#F8F7F2]/15 px-5 py-3.5 md:col-span-2 md:border-b-0 md:border-r">
-              <span className="flex items-center gap-1.5 text-[11px] font-medium tracking-[0.12em] text-[#D6BD88]">
+            <label className="flex flex-col justify-center border-b border-[#F7F4ED]/15 px-5 py-3.5 md:col-span-2 md:border-b-0 md:border-r">
+              <span className="flex items-center gap-1.5 text-[11px] font-medium tracking-[0.12em] text-[#C6A66B]">
                 <Calendar className="h-3 w-3" aria-hidden="true" />
                 Check In
               </span>
@@ -313,12 +321,12 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
                 type="date"
                 value={barCheckIn}
                 onChange={(e) => setBarCheckIn(e.target.value)}
-                className="mt-1 w-full bg-transparent text-sm text-[#F8F7F2] [color-scheme:dark] focus:outline-none"
+                className="mt-1 w-full bg-transparent text-sm text-[#F7F4ED] [color-scheme:dark] focus:outline-none"
               />
             </label>
 
-            <label className="flex flex-col justify-center border-b border-[#F8F7F2]/15 px-5 py-3.5 md:col-span-2 md:border-b-0 md:border-r">
-              <span className="flex items-center gap-1.5 text-[11px] font-medium tracking-[0.12em] text-[#D6BD88]">
+            <label className="flex flex-col justify-center border-b border-[#F7F4ED]/15 px-5 py-3.5 md:col-span-2 md:border-b-0 md:border-r">
+              <span className="flex items-center gap-1.5 text-[11px] font-medium tracking-[0.12em] text-[#C6A66B]">
                 <Calendar className="h-3 w-3" aria-hidden="true" />
                 Check Out
               </span>
@@ -327,19 +335,19 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
                 value={barCheckOut}
                 min={barCheckIn || undefined}
                 onChange={(e) => setBarCheckOut(e.target.value)}
-                className="mt-1 w-full bg-transparent text-sm text-[#F8F7F2] [color-scheme:dark] focus:outline-none"
+                className="mt-1 w-full bg-transparent text-sm text-[#F7F4ED] [color-scheme:dark] focus:outline-none"
               />
             </label>
 
-            <label className="flex flex-col justify-center border-b border-[#F8F7F2]/15 px-5 py-3.5 md:col-span-3 md:border-b-0 md:border-r">
-              <span className="flex items-center gap-1.5 text-[11px] font-medium tracking-[0.12em] text-[#D6BD88]">
+            <label className="flex flex-col justify-center border-b border-[#F7F4ED]/15 px-5 py-3.5 md:col-span-3 md:border-b-0 md:border-r">
+              <span className="flex items-center gap-1.5 text-[11px] font-medium tracking-[0.12em] text-[#C6A66B]">
                 <Users className="h-3 w-3" aria-hidden="true" />
                 Guests &amp; Rooms
               </span>
               <select
                 value={barPresetIdx}
                 onChange={(e) => setBarPresetIdx(Number(e.target.value))}
-                className="mt-1 w-full bg-transparent text-sm font-medium text-[#F8F7F2] focus:outline-none [&>option]:text-[#102A23]"
+                className="mt-1 w-full bg-transparent text-sm font-medium text-[#F7F4ED] focus:outline-none [&>option]:text-[#123C32]"
               >
                 {GUEST_PRESETS.map((preset, idx) => (
                   <option key={preset.label} value={idx}>
@@ -351,20 +359,20 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
 
             <button
               type="submit"
-              className="flex items-center justify-center gap-2 bg-[#D6BD88] px-6 py-4 text-sm font-semibold text-[#102A23] transition-colors hover:bg-[#e3cfa2] md:col-span-2 whitespace-nowrap"
+              className="flex items-center justify-center gap-2 bg-[#C6A66B] px-6 py-4 text-sm font-semibold text-[#123C32] transition-colors hover:bg-[#e3cfa2] md:col-span-2 whitespace-nowrap"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
               Enquire
             </button>
           </form>
-        </div>
+        </motion.div>
       </section>
 
       {/* 4-Column Editorial Fact Strip (inspired by sumiyashshreehotels.com — real dynamic facts only) */}
       <section className="border-b border-[#E5E2D9] bg-[#EFECE3]/60">
-        <div className="mx-auto grid max-w-[1360px] grid-cols-2 divide-y divide-[#D6BD88]/30 px-6 md:grid-cols-4 md:divide-x md:divide-y-0 lg:px-10">
+        <div className="mx-auto grid max-w-[1360px] grid-cols-2 divide-y divide-[#C6A66B]/30 px-6 md:grid-cols-4 md:divide-x md:divide-y-0 lg:px-10">
           <div className="py-7 pr-4 text-center md:px-6">
-            <p className="font-serif-display text-4xl font-medium text-[#173D32] tabular-nums">
+            <p className="font-serif-display text-4xl font-medium text-[#174D3F] tabular-nums">
               {hotels.length}
             </p>
             <p className="mt-1 text-xs font-medium tracking-[0.1em] text-[#5A625D]">
@@ -372,7 +380,7 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
             </p>
           </div>
           <div className="py-7 pl-4 text-center md:px-6">
-            <p className="font-serif-display text-4xl font-medium text-[#173D32] tabular-nums">
+            <p className="font-serif-display text-4xl font-medium text-[#174D3F] tabular-nums">
               {distinctDestinations.length}
             </p>
             <p className="mt-1 text-xs font-medium tracking-[0.1em] text-[#5A625D]">
@@ -380,7 +388,7 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
             </p>
           </div>
           <div className="py-7 pr-4 text-center md:px-6">
-            <p className="font-serif-display text-4xl font-medium text-[#173D32] tabular-nums">
+            <p className="font-serif-display text-4xl font-medium text-[#174D3F] tabular-nums">
               3
             </p>
             <p className="mt-1 text-xs font-medium tracking-[0.1em] text-[#5A625D]">
@@ -388,7 +396,7 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
             </p>
           </div>
           <div className="py-7 pl-4 text-center md:px-6">
-            <p className="font-serif-display text-3xl font-medium text-[#173D32] lg:text-4xl">
+            <p className="font-serif-display text-3xl font-medium text-[#174D3F] lg:text-4xl">
               Request-First
             </p>
             <p className="mt-1 text-xs font-medium tracking-[0.1em] text-[#5A625D]">
@@ -405,19 +413,19 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
             <p className="text-xs font-semibold tracking-[0.16em] text-[#8A7548]">
               Hotel Sales · Marketing · Representation
             </p>
-            <h2 className="mt-3 font-serif-display text-4xl font-medium leading-[1.12] text-[#173D32] lg:text-5xl [text-wrap:balance]">
+            <h2 className="mt-3 font-serif-display text-4xl font-medium leading-[1.12] text-[#174D3F] lg:text-5xl [text-wrap:balance]">
               {settings.tagline}
             </h2>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-[#5A625D]">
               {content.aboutIntro}
             </p>
-            <p className="mt-5 font-serif-display text-xl italic text-[#173D32]">
+            <p className="mt-5 font-serif-display text-xl italic text-[#174D3F]">
               — Team C4 Hospitality
             </p>
             <div className="mt-8">
               <Link
                 to="/about"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[#173D32] border-b border-[#D6BD88] pb-1 hover:text-[#102A23]"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#174D3F] border-b border-[#C6A66B] pb-1 hover:text-[#123C32]"
               >
                 Read Our Philosophy
                 <ArrowRight className="h-4 w-4" />
@@ -426,7 +434,7 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
           </div>
 
           <div className="lg:col-span-6">
-            <div className="relative h-full min-h-[340px] overflow-hidden rounded-xl bg-[#173D32]">
+            <div className="relative h-full min-h-[340px] overflow-hidden rounded-xl bg-[#174D3F]">
               <SafeImage
                 src={BRAND_IMAGES.suite}
                 alt="Minimalist luxury Himalayan hotel suite overlooking misty forested hills"
@@ -445,7 +453,7 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
             <p className="text-xs font-semibold tracking-[0.16em] text-[#8A7548]">
               Explore Your Favourite Himalayan Getaways
             </p>
-            <h2 className="mt-2 font-serif-display text-4xl font-medium text-[#173D32] lg:text-5xl">
+            <h2 className="mt-2 font-serif-display text-4xl font-medium text-[#174D3F] lg:text-5xl">
               Our Properties
             </h2>
           </div>
@@ -466,8 +474,8 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
                   onClick={() => setActiveRegion(tab.label)}
                   className={`flex items-baseline gap-2 border-b-2 pb-3 text-sm font-semibold transition-colors whitespace-nowrap ${
                     active
-                      ? 'border-[#D6BD88] text-[#173D32]'
-                      : 'border-transparent text-[#5A625D] hover:text-[#173D32]'
+                      ? 'border-[#C6A66B] text-[#174D3F]'
+                      : 'border-transparent text-[#5A625D] hover:text-[#174D3F]'
                   }`}
                 >
                   <span>{tab.label}</span>
@@ -484,7 +492,7 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
               <article key={hotel.id} className="group flex flex-col">
                 <Link
                   to={`/hotels/${hotel.slug}`}
-                  className="relative block aspect-[4/3] overflow-hidden rounded-xl bg-[#173D32]"
+                  className="relative block aspect-[4/3] overflow-hidden rounded-xl bg-[#174D3F]"
                 >
                   <SafeImage
                     src={hotel.coverImage}
@@ -493,17 +501,17 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
                     fallbackTitle={hotel.name}
                   />
                 </Link>
-                <div className="relative z-10 mx-4 -mt-10 flex flex-1 flex-col rounded-lg border border-[#E5E2D9] bg-[#F8F7F2] p-5 shadow-sm transition-shadow group-hover:shadow-md">
+                <div className="relative z-10 mx-4 -mt-10 flex flex-1 flex-col rounded-lg border border-[#E5E2D9] bg-[#F7F4ED] p-5 shadow-sm transition-shadow group-hover:shadow-md">
                   <p className="flex items-center gap-1.5 text-xs font-medium text-[#8A7548]">
                     <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>
                       {hotel.city} <span aria-hidden="true">·</span> {hotel.region}
                     </span>
                   </p>
-                  <h3 className="mt-1.5 font-serif-display text-2xl font-medium text-[#173D32]">
+                  <h3 className="mt-1.5 font-serif-display text-2xl font-medium text-[#174D3F]">
                     <Link
                       to={`/hotels/${hotel.slug}`}
-                      className="hover:underline decoration-[#D6BD88] underline-offset-4"
+                      className="hover:underline decoration-[#C6A66B] underline-offset-4"
                     >
                       {hotel.name}
                     </Link>
@@ -511,13 +519,13 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
                   <div className="mt-4 flex items-center justify-between gap-4 border-t border-[#E5E2D9] pt-3.5 text-xs font-semibold">
                     <Link
                       to={`/hotels/${hotel.slug}`}
-                      className="text-[#173D32] hover:underline underline-offset-4"
+                      className="text-[#174D3F] hover:underline underline-offset-4"
                     >
                       View Details
                     </Link>
                     <Link
                       to={`/enquire?hotel=${encodeURIComponent(hotel.id)}`}
-                      className="rounded-md bg-[#173D32] px-3.5 py-2 text-[#F8F7F2] transition-colors hover:bg-[#102A23]"
+                      className="rounded-md bg-[#174D3F] px-3.5 py-2 text-[#F7F4ED] transition-colors hover:bg-[#123C32]"
                     >
                       Enquire
                     </Link>
@@ -530,7 +538,7 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
           <div className="mt-12 text-center">
             <Link
               to="/hotels"
-              className="inline-flex items-center gap-2 rounded-md border border-[#173D32] px-6 py-3 text-sm font-semibold text-[#173D32] transition-colors hover:bg-[#173D32] hover:text-[#F8F7F2]"
+              className="inline-flex items-center gap-2 rounded-md border border-[#174D3F] px-6 py-3 text-sm font-semibold text-[#174D3F] transition-colors hover:bg-[#174D3F] hover:text-[#F7F4ED]"
             >
               View All Represented Hotels
               <ArrowRight className="h-4 w-4" />
@@ -540,23 +548,23 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
       </section>
 
       {/* Interactive Capabilities Showcase (inspired by sumiyashshreehotels.com tabbed experience showcase) */}
-      <section className="bg-[#102A23] text-[#F8F7F2]">
+      <section className="bg-[#123C32] text-[#F7F4ED]">
         <div className="mx-auto max-w-[1360px] px-6 py-20 lg:px-10 lg:py-24">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-stretch">
             <div className="lg:col-span-5 flex flex-col justify-center">
-              <p className="text-xs font-semibold tracking-[0.16em] text-[#D6BD88]">
+              <p className="text-xs font-semibold tracking-[0.16em] text-[#C6A66B]">
                 {activeCapability.kicker}
               </p>
-              <h2 className="mt-3 font-serif-display text-4xl font-medium leading-[1.12] text-[#F8F7F2] lg:text-5xl [text-wrap:balance]">
+              <h2 className="mt-3 font-serif-display text-4xl font-medium leading-[1.12] text-[#F7F4ED] lg:text-5xl [text-wrap:balance]">
                 {activeCapability.title}
               </h2>
-              <p className="mt-5 text-base leading-relaxed text-[#F8F7F2]/80">
+              <p className="mt-5 text-base leading-relaxed text-[#F7F4ED]/80">
                 {activeCapability.description}
               </p>
-              <ul className="mt-6 space-y-2.5 border-t border-[#F8F7F2]/15 pt-6 text-sm text-[#F8F7F2]/85">
+              <ul className="mt-6 space-y-2.5 border-t border-[#F7F4ED]/15 pt-6 text-sm text-[#F7F4ED]/85">
                 {activeCapability.highlights.map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[#D6BD88]" aria-hidden="true" />
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[#C6A66B]" aria-hidden="true" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -564,7 +572,7 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
               <div className="mt-8">
                 <Link
                   to={activeCapability.ctaTo}
-                  className="inline-flex items-center gap-2 rounded-md bg-[#D6BD88] px-6 py-3 text-sm font-semibold text-[#102A23] transition-colors hover:bg-[#e3cfa2]"
+                  className="inline-flex items-center gap-2 rounded-md bg-[#C6A66B] px-6 py-3 text-sm font-semibold text-[#123C32] transition-colors hover:bg-[#e3cfa2]"
                 >
                   {activeCapability.ctaLabel}
                   <ArrowRight className="h-4 w-4" />
@@ -573,7 +581,7 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
             </div>
 
             <div className="lg:col-span-7">
-              <div className="relative h-full min-h-[340px] lg:min-h-[440px] overflow-hidden rounded-xl bg-[#173D32]">
+              <div className="relative h-full min-h-[340px] lg:min-h-[440px] overflow-hidden rounded-xl bg-[#174D3F]">
                 <SafeImage
                   key={activeCapability.id}
                   src={activeCapability.image}
@@ -589,7 +597,7 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
           <div
             role="tablist"
             aria-label="C4 Hospitality capabilities"
-            className="mt-12 grid grid-cols-2 gap-3 border-t border-[#F8F7F2]/15 pt-6 md:grid-cols-4"
+            className="mt-12 grid grid-cols-2 gap-3 border-t border-[#F7F4ED]/15 pt-6 md:grid-cols-4"
           >
             {CAPABILITY_TABS.map((tab) => {
               const active = tab.id === activeTabId;
@@ -602,8 +610,8 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
                   onClick={() => setActiveTabId(tab.id)}
                   className={`border-b-2 pb-3 text-left text-sm font-medium transition-colors whitespace-nowrap truncate ${
                     active
-                      ? 'border-[#D6BD88] text-[#D6BD88]'
-                      : 'border-transparent text-[#F8F7F2]/65 hover:text-[#F8F7F2]'
+                      ? 'border-[#C6A66B] text-[#C6A66B]'
+                      : 'border-transparent text-[#F7F4ED]/65 hover:text-[#F7F4ED]'
                   }`}
                 >
                   {tab.label}
@@ -621,7 +629,7 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
             <p className="text-xs font-semibold tracking-[0.16em] text-[#8A7548]">
               Where We Operate
             </p>
-            <h2 className="mt-2 font-serif-display text-4xl font-medium text-[#173D32] lg:text-5xl [text-wrap:balance]">
+            <h2 className="mt-2 font-serif-display text-4xl font-medium text-[#174D3F] lg:text-5xl [text-wrap:balance]">
               Discover the Eastern Himalayas
             </h2>
           </div>
@@ -631,7 +639,7 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
             </p>
             <Link
               to="/hotels"
-              className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#173D32] border-b border-[#D6BD88] pb-0.5"
+              className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#174D3F] border-b border-[#C6A66B] pb-0.5"
             >
               Explore All Destinations
               <ArrowRight className="h-4 w-4" />
@@ -646,7 +654,7 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
               <Link
                 key={hotel.id}
                 to={`/hotels/${hotel.slug}`}
-                className={`group relative overflow-hidden rounded-xl bg-[#173D32] ${
+                className={`group relative overflow-hidden rounded-xl bg-[#174D3F] ${
                   isFeatured
                     ? 'min-h-[340px] lg:col-span-7 lg:min-h-[440px]'
                     : 'min-h-[260px] lg:col-span-5'
@@ -660,16 +668,16 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
                 />
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#102A23]/85 via-[#102A23]/25 to-transparent"
+                  className="absolute inset-0 bg-gradient-to-t from-[#123C32]/85 via-[#123C32]/25 to-transparent"
                 />
-                <div className="relative z-10 flex h-full flex-col justify-end p-7 text-[#F8F7F2]">
-                  <p className="text-xs font-medium tracking-[0.14em] text-[#D6BD88]">
+                <div className="relative z-10 flex h-full flex-col justify-end p-7 text-[#F7F4ED]">
+                  <p className="text-xs font-medium tracking-[0.14em] text-[#C6A66B]">
                     {hotel.region} <span aria-hidden="true">·</span> {hotel.country}
                   </p>
                   <h3 className="mt-1.5 font-serif-display text-3xl font-medium lg:text-4xl">
                     {hotel.city}
                   </h3>
-                  <p className="mt-1 text-sm text-[#F8F7F2]/80">
+                  <p className="mt-1 text-sm text-[#F7F4ED]/80">
                     Featuring {hotel.name}
                   </p>
                 </div>
@@ -686,7 +694,7 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
             <p className="text-xs font-semibold tracking-[0.16em] text-[#8A7548]">
               The C4 Hospitality Standard
             </p>
-            <h2 className="mt-2 font-serif-display text-4xl font-medium text-[#173D32] lg:text-5xl">
+            <h2 className="mt-2 font-serif-display text-4xl font-medium text-[#174D3F] lg:text-5xl">
               Our Values
             </h2>
           </div>
@@ -697,10 +705,10 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
               return (
                 <div
                   key={pillar.title}
-                  className="flex flex-col items-center rounded-xl border border-[#D6BD88]/55 bg-[#F8F7F2] px-8 py-10 text-center"
+                  className="flex flex-col items-center rounded-xl border border-[#C6A66B]/55 bg-[#F7F4ED] px-8 py-10 text-center"
                 >
                   <Icon className="h-10 w-10 text-[#8A7548]" strokeWidth={1.5} aria-hidden="true" />
-                  <h3 className="mt-5 font-serif-display text-2xl font-medium text-[#173D32]">
+                  <h3 className="mt-5 font-serif-display text-2xl font-medium text-[#174D3F]">
                     {pillar.title}
                   </h3>
                   <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#5A625D]">
@@ -714,37 +722,37 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
       </section>
 
       {/* Why Partner With Us */}
-      <section className="bg-[#173D32] text-[#F8F7F2]">
+      <section className="bg-[#174D3F] text-[#F7F4ED]">
         <div className="mx-auto max-w-[1360px] px-6 py-20 lg:px-10 lg:py-24">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold tracking-[0.16em] text-[#D6BD88]">
+            <p className="text-xs font-semibold tracking-[0.16em] text-[#C6A66B]">
               Partner Advantage
             </p>
-            <h2 className="mt-2 font-serif-display text-4xl font-medium text-[#F8F7F2] lg:text-5xl [text-wrap:balance]">
+            <h2 className="mt-2 font-serif-display text-4xl font-medium text-[#F7F4ED] lg:text-5xl [text-wrap:balance]">
               Why Partner With C4 Hospitality
             </h2>
           </div>
 
-          <div className="mt-12 grid gap-10 border-t border-[#F8F7F2]/15 pt-10 md:grid-cols-3">
+          <div className="mt-12 grid gap-10 border-t border-[#F7F4ED]/15 pt-10 md:grid-cols-3">
             {REASONS.map((item) => (
               <div key={item.num}>
-                <span className="font-mono text-xs text-[#D6BD88] tabular-nums">{item.num}</span>
-                <h3 className="mt-3 font-serif-display text-2xl text-[#F8F7F2]">{item.title}</h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#F8F7F2]/75">{item.text}</p>
+                <span className="font-mono text-xs text-[#C6A66B] tabular-nums">{item.num}</span>
+                <h3 className="mt-3 font-serif-display text-2xl text-[#F7F4ED]">{item.title}</h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#F7F4ED]/75">{item.text}</p>
               </div>
             ))}
           </div>
 
-          <div className="mt-12 flex flex-wrap items-center gap-4 border-t border-[#F8F7F2]/15 pt-10">
+          <div className="mt-12 flex flex-wrap items-center gap-4 border-t border-[#F7F4ED]/15 pt-10">
             <Link
               to="/enquire"
-              className="rounded-md bg-[#D6BD88] px-6 py-3 text-sm font-semibold text-[#102A23] transition-colors hover:bg-[#e3cfa2]"
+              className="rounded-md bg-[#C6A66B] px-6 py-3 text-sm font-semibold text-[#123C32] transition-colors hover:bg-[#e3cfa2]"
             >
               Make a Reservation Enquiry
             </Link>
             <Link
               to="/partner"
-              className="rounded-md border border-[#F8F7F2]/40 px-6 py-3 text-sm font-semibold text-[#F8F7F2] transition-colors hover:border-[#D6BD88] hover:text-[#D6BD88]"
+              className="rounded-md border border-[#F7F4ED]/40 px-6 py-3 text-sm font-semibold text-[#F7F4ED] transition-colors hover:border-[#C6A66B] hover:text-[#C6A66B]"
             >
               List Your Property With Us
             </Link>
@@ -759,20 +767,20 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
             <p className="text-xs font-semibold tracking-[0.16em] text-[#8A7548]">
               Everything You Need to Know
             </p>
-            <h2 className="mt-2 font-serif-display text-4xl font-medium text-[#173D32] lg:text-5xl">
+            <h2 className="mt-2 font-serif-display text-4xl font-medium text-[#174D3F] lg:text-5xl">
               FAQs
             </h2>
           </div>
           <Link
             to="/contact"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#173D32] border-b border-[#D6BD88] pb-1 whitespace-nowrap"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#174D3F] border-b border-[#C6A66B] pb-1 whitespace-nowrap"
           >
             Ask Our Desk
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
-        <div className="divide-y divide-[#D6BD88]/35 border-b border-[#D6BD88]/35">
+        <div className="divide-y divide-[#C6A66B]/35 border-b border-[#C6A66B]/35">
           {FAQS.map((faq, idx) => {
             const isOpen = openFaqIndex === idx;
             return (
@@ -781,17 +789,17 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                  className="flex w-full items-center justify-between gap-6 py-6 text-left transition-colors hover:text-[#102A23]"
+                  className="flex w-full items-center justify-between gap-6 py-6 text-left transition-colors hover:text-[#123C32]"
                 >
-                  <span className="font-serif-display text-xl font-medium text-[#173D32] sm:text-2xl">
+                  <span className="font-serif-display text-xl font-medium text-[#174D3F] sm:text-2xl">
                     {faq.question}
                   </span>
                   <span
                     aria-hidden="true"
                     className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md border transition-colors ${
                       isOpen
-                        ? 'border-[#173D32] bg-[#173D32] text-[#F8F7F2]'
-                        : 'border-[#D6BD88]/60 text-[#173D32]'
+                        ? 'border-[#174D3F] bg-[#174D3F] text-[#F7F4ED]'
+                        : 'border-[#C6A66B]/60 text-[#174D3F]'
                     }`}
                   >
                     <ChevronDown
@@ -819,7 +827,7 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
             <p className="text-xs font-semibold tracking-[0.16em] text-[#8A7548]">
               Reservation Desk
             </p>
-            <h2 className="mt-2 font-serif-display text-3xl text-[#173D32] lg:text-4xl">
+            <h2 className="mt-2 font-serif-display text-3xl text-[#174D3F] lg:text-4xl">
               {settings.supportingLine}
             </h2>
             <p className="mt-3 text-sm text-[#5A625D]">
@@ -829,13 +837,13 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
           <div className="flex flex-wrap gap-3 shrink-0">
             <Link
               to="/contact"
-              className="rounded-md border border-[#173D32] px-6 py-3 text-sm font-semibold text-[#173D32] hover:bg-[#173D32] hover:text-[#F8F7F2] transition-colors whitespace-nowrap"
+              className="rounded-md border border-[#174D3F] px-6 py-3 text-sm font-semibold text-[#174D3F] hover:bg-[#174D3F] hover:text-[#F7F4ED] transition-colors whitespace-nowrap"
             >
               Contact Us
             </Link>
             <Link
               to="/enquire"
-              className="rounded-md bg-[#173D32] px-6 py-3 text-sm font-semibold text-[#F8F7F2] hover:bg-[#102A23] transition-colors whitespace-nowrap"
+              className="rounded-md bg-[#174D3F] px-6 py-3 text-sm font-semibold text-[#F7F4ED] hover:bg-[#123C32] transition-colors whitespace-nowrap"
             >
               Request Availability
             </Link>

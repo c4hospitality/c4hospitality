@@ -61,7 +61,7 @@ export function HotelSearchBar({
         onSubmit={handleSubmit}
         role="search"
         aria-label="Search hotels"
-        className="flex w-full overflow-hidden rounded-md border border-[#F8F7F2]/20 bg-[#F8F7F2]/15 focus-within:border-[#D6BD88]"
+        className="flex w-full overflow-hidden rounded-md border border-[#F7F4ED]/20 bg-[#F7F4ED]/15 focus-within:border-[#C6A66B]"
       >
         <input
           type="text"
@@ -75,7 +75,7 @@ export function HotelSearchBar({
           onFocus={() => setFocused(true)}
           onBlur={() => setTimeout(() => setFocused(false), 160)}
           placeholder={placeholder}
-          className={`flex-1 min-w-0 bg-transparent px-4 text-sm text-[#F8F7F2] placeholder:text-[#F8F7F2]/70 focus:outline-none ${
+          className={`flex-1 min-w-0 bg-transparent px-4 text-sm text-[#F7F4ED] placeholder:text-[#F7F4ED]/70 focus:outline-none ${
             compact ? 'py-2' : 'py-3'
           }`}
         />
@@ -84,7 +84,7 @@ export function HotelSearchBar({
             type="button"
             onClick={() => handleInput('')}
             aria-label="Clear hotel search"
-            className="flex items-center px-2.5 text-[#F8F7F2]/70 hover:text-[#F8F7F2]"
+            className="flex items-center px-2.5 text-[#F7F4ED]/70 hover:text-[#F7F4ED]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -92,7 +92,7 @@ export function HotelSearchBar({
         <button
           type="submit"
           aria-label="Search hotels"
-          className={`flex shrink-0 items-center justify-center bg-[#D6BD88] text-[#102A23] transition-colors hover:bg-[#e5cf9d] ${
+          className={`flex shrink-0 items-center justify-center bg-[#C6A66B] text-[#123C32] transition-colors hover:bg-[#e5cf9d] ${
             compact ? 'w-10' : 'w-12'
           }`}
         >
@@ -121,9 +121,9 @@ export function HotelSearchBar({
                       setFocused(false);
                       navigate(`/hotels/${h.slug}`);
                     }}
-                    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F8F7F2]"
+                    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F7F4ED]"
                   >
-                    <span className="font-serif-display text-lg font-medium text-[#173D32]">
+                    <span className="font-serif-display text-lg font-medium text-[#174D3F]">
                       {h.name}
                     </span>
                     <span className="text-xs text-[#5A625D] whitespace-nowrap">

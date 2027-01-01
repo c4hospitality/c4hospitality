@@ -59,24 +59,35 @@ export function AdminOverview({
     return Array.from(map.values());
   }, [hotels, enquiries, bookings]);
 
+  const convertedEnquiries = enquiries.filter((e) => e.status === 'Converted').length;
+  const conversionRate = totalEnquiries > 0 ? Math.round((convertedEnquiries / totalEnquiries) * 100) : 0;
+  const today = new Date().toISOString().slice(0, 10);
+  const todayCheckIns = bookings.filter((b) => b.bookingStatus !== 'Cancelled' && b.checkIn === today).length;
+  const advanceCollected = bookings
+    .filter((b) => b.bookingStatus !== 'Cancelled')
+    .reduce((sum, b) => sum + (b.advanceReceived || 0), 0);
+
   const kpis = [
     { label: 'Total Enquiries', value: String(totalEnquiries), onClick: () => onNavigate('enquiries') },
     { label: 'New Enquiries', value: String(newEnquiries), onClick: () => onNavigate('enquiries') },
     { label: 'Pending Enquiries', value: String(pendingEnquiries), onClick: () => onNavigate('enquiries') },
+    { label: 'Enquiry Conversion', value: `${conversionRate}%`, onClick: () => onNavigate('reports') },
     { label: 'Confirmed Bookings', value: String(bookingMetrics.confirmed), onClick: () => onNavigate('bookings') },
     { label: 'Cancelled Bookings', value: String(bookingMetrics.cancelled), onClick: () => onNavigate('bookings') },
+    { label: "Today's Check-ins", value: String(todayCheckIns), onClick: () => onNavigate('bookings') },
     { label: 'Upcoming Check-ins', value: String(bookingMetrics.upcomingCheckIns), onClick: () => onNavigate('bookings') },
     { label: 'Upcoming Check-outs', value: String(bookingMetrics.upcomingCheckOuts), onClick: () => onNavigate('bookings') },
     { label: 'Total Booking Value', value: formatCurrency(bookingMetrics.totalBookingValue), onClick: () => onNavigate('reports') },
+    { label: 'Advance Collected', value: formatCurrency(advanceCollected), onClick: () => onNavigate('payments') },
     { label: 'Outstanding Payments', value: formatCurrency(bookingMetrics.outstandingPayments), onClick: () => onNavigate('payments') },
   ];
 
   return (
     <div className="space-y-8">
       {isAdmin && hotels.length === 0 && (
-        <div className="flex flex-col justify-between gap-4 border border-[#D6BD88] bg-white p-6 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-4 border border-[#C6A66B] bg-white p-6 sm:flex-row sm:items-center">
           <div>
-            <h2 className="font-serif-display text-2xl text-[#173D32]">
+            <h2 className="font-serif-display text-2xl text-[#174D3F]">
               Initialize Your Hotel Portfolio
             </h2>
             <p className="mt-1 text-sm text-[#5A625D]">
@@ -87,24 +98,24 @@ export function AdminOverview({
             type="button"
             disabled={initializing}
             onClick={onInitializePortfolio}
-            className="bg-[#173D32] px-5 py-2.5 text-xs font-semibold text-[#F8F7F2] hover:bg-[#102A23] disabled:opacity-60 whitespace-nowrap"
+            className="bg-[#174D3F] px-5 py-2.5 text-xs font-semibold text-[#F7F4ED] hover:bg-[#123C32] disabled:opacity-60 whitespace-nowrap"
           >
             {initializing ? 'Initializing…' : 'Initialize 3 Hotels'}
           </button>
         </div>
       )}
 
-      {/* KPI Strip derived strictly from live Firestore records */}
+      {/* KPI Strip derived strictly from live Supabase records */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {kpis.map((kpi) => (
           <button
             key={kpi.label}
             type="button"
             onClick={kpi.onClick}
-            className="border border-[#E5E2D9] bg-white p-5 text-left transition-colors hover:border-[#173D32]"
+            className="border border-[#E5E2D9] bg-white p-5 text-left transition-colors hover:border-[#174D3F]"
           >
             <p className="text-xs text-[#5A625D]">{kpi.label}</p>
-            <p className="mt-2 font-mono text-2xl font-medium text-[#173D32] tabular-nums">
+            <p className="mt-2 font-mono text-2xl font-medium text-[#174D3F] tabular-nums">
               {kpi.value}
             </p>
           </button>
@@ -114,7 +125,7 @@ export function AdminOverview({
       {/* Hotel-wise performance chart + table */}
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7 border border-[#E5E2D9] bg-white p-6">
-          <h2 className="font-serif-display text-2xl text-[#173D32]">
+          <h2 className="font-serif-display text-2xl text-[#174D3F]">
             Hotel-Wise Booking Performance
           </h2>
           <p className="mt-1 text-xs text-[#5A625D]">
@@ -132,8 +143,8 @@ export function AdminOverview({
                   <XAxis dataKey="hotel" tick={{ fontSize: 11, fill: '#5A625D' }} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#5A625D' }} />
                   <Tooltip />
-                  <Bar dataKey="enquiries" name="Enquiries" fill="#D6BD88" />
-                  <Bar dataKey="bookings" name="Bookings" fill="#173D32" />
+                  <Bar dataKey="enquiries" name="Enquiries" fill="#C6A66B" />
+                  <Bar dataKey="bookings" name="Bookings" fill="#174D3F" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -141,7 +152,7 @@ export function AdminOverview({
         </div>
 
         <div className="lg:col-span-5 border border-[#E5E2D9] bg-white p-6">
-          <h2 className="font-serif-display text-2xl text-[#173D32]">Recent Enquiries</h2>
+          <h2 className="font-serif-display text-2xl text-[#174D3F]">Recent Enquiries</h2>
           {enquiries.length === 0 ? (
             <p className="py-10 text-sm text-[#5A625D]">
               No enquiries received yet. Enquiries submitted from the public website will appear here in real time.
@@ -151,7 +162,7 @@ export function AdminOverview({
               {enquiries.slice(0, 6).map((enq) => (
                 <div key={enq.id} className="flex items-center justify-between gap-3 py-3 text-xs">
                   <div className="min-w-0">
-                    <p className="font-medium text-[#252A27] truncate">{enq.customerName}</p>
+                    <p className="font-medium text-[#202622] truncate">{enq.customerName}</p>
                     <p className="text-[#5A625D] truncate">
                       {enq.hotelName} · {enq.checkIn}
                     </p>
@@ -167,7 +178,7 @@ export function AdminOverview({
           <button
             type="button"
             onClick={() => onNavigate('enquiries')}
-            className="mt-4 text-xs font-semibold text-[#173D32] border-b border-[#D6BD88] pb-0.5"
+            className="mt-4 text-xs font-semibold text-[#174D3F] border-b border-[#C6A66B] pb-0.5"
           >
             Manage All Enquiries
           </button>
@@ -177,7 +188,7 @@ export function AdminOverview({
       {/* Hotel Revenue Summary Table */}
       <div className="border border-[#E5E2D9] bg-white overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-[#E5E2D9] bg-[#F8F7F2] text-xs font-semibold text-[#5A625D]">
+          <thead className="border-b border-[#E5E2D9] bg-[#F7F4ED] text-xs font-semibold text-[#5A625D]">
             <tr>
               <th className="px-5 py-3">Hotel</th>
               <th className="px-5 py-3 text-right">Enquiries</th>
@@ -187,8 +198,8 @@ export function AdminOverview({
           </thead>
           <tbody className="divide-y divide-[#E5E2D9]">
             {hotelPerformance.map((row) => (
-              <tr key={row.hotel} className="hover:bg-[#F8F7F2]/60">
-                <td className="px-5 py-3 font-medium text-[#173D32]">{row.hotel}</td>
+              <tr key={row.hotel} className="hover:bg-[#F7F4ED]/60">
+                <td className="px-5 py-3 font-medium text-[#174D3F]">{row.hotel}</td>
                 <td className="px-5 py-3 text-right font-mono tabular-nums">{row.enquiries}</td>
                 <td className="px-5 py-3 text-right font-mono tabular-nums">{row.bookings}</td>
                 <td className="px-5 py-3 text-right font-mono tabular-nums">{formatCurrency(row.value)}</td>

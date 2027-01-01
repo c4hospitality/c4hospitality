@@ -2,12 +2,16 @@ import React, { useState } from 'react';
 import {
   BarChart3,
   BedDouble,
+  Bell,
+  Briefcase,
   Building2,
   CalendarCheck2,
   CreditCard,
+  FileSpreadsheet,
   FileText,
   Grid,
   Inbox,
+  Landmark,
   LayoutDashboard,
   Lock,
   LogOut,
@@ -24,28 +28,41 @@ import type { StaffRole } from '../../types/hospitality';
 export type AdminSection =
   | 'overview'
   | 'enquiries'
+  | 'quotations'
   | 'bookings'
   | 'hotels'
   | 'rooms'
   | 'inventory'
   | 'rates'
+  | 'b2b'
   | 'customers'
   | 'payments'
+  | 'settlements'
+  | 'notifications'
   | 'reports'
   | 'staff'
   | 'content'
   | 'settings';
 
-const NAV_ITEMS: { id: AdminSection; label: string; icon: React.ComponentType<{ className?: string }>; adminOnly?: boolean }[] = [
+const NAV_ITEMS: {
+  id: AdminSection;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  adminOnly?: boolean;
+}[] = [
   { id: 'overview', label: 'Dashboard Overview', icon: LayoutDashboard },
   { id: 'enquiries', label: 'Enquiries', icon: Inbox },
+  { id: 'quotations', label: 'Quotations', icon: FileSpreadsheet },
   { id: 'bookings', label: 'Bookings', icon: CalendarCheck2 },
   { id: 'hotels', label: 'Hotel Management', icon: Building2 },
   { id: 'rooms', label: 'Room Management', icon: BedDouble },
   { id: 'inventory', label: 'Room Inventory', icon: Grid },
   { id: 'rates', label: 'B2B Rate Management', icon: Lock },
+  { id: 'b2b', label: 'Agents & Partners', icon: Briefcase },
   { id: 'customers', label: 'Customers', icon: Users },
   { id: 'payments', label: 'Payment Tracking', icon: CreditCard },
+  { id: 'settlements', label: 'Hotel Settlements', icon: Landmark },
+  { id: 'notifications', label: 'Notifications', icon: Bell },
   { id: 'reports', label: 'Reports & Analytics', icon: BarChart3 },
   { id: 'staff', label: 'Staff & Audit Logs', icon: ShieldCheck, adminOnly: true },
   { id: 'content', label: 'Website Content', icon: FileText, adminOnly: true },
@@ -57,6 +74,7 @@ interface AdminLayoutProps {
   onSelect: (section: AdminSection) => void;
   userEmail: string;
   role: StaffRole;
+  unreadCount?: number;
   onSignOut: () => void;
   onRefresh: () => void;
   refreshing: boolean;
@@ -68,25 +86,27 @@ export function AdminLayout({
   onSelect,
   userEmail,
   role,
+  unreadCount = 0,
   onSignOut,
   onRefresh,
   refreshing,
   children,
 }: AdminLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const visibleItems = NAV_ITEMS.filter((item) => !item.adminOnly || role === 'admin');
+  const isAdmin = role === 'admin' || role === 'super_admin';
+  const visibleItems = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
   const activeLabel = visibleItems.find((i) => i.id === active)?.label || 'Dashboard Overview';
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-[#102A23] text-[#F8F7F2]">
-      <div className="flex h-16 items-center justify-between border-b border-[#F8F7F2]/10 px-4">
+    <div className="flex h-full flex-col bg-[#123C32] text-[#F7F4ED]">
+      <div className="flex h-16 items-center justify-between border-b border-[#F7F4ED]/10 px-4">
         <Link to="/" className="flex items-center gap-2.5 whitespace-nowrap">
           <img
             src={BRAND_IMAGES.logo}
             alt="C4 Hospitality logo"
-            className="h-9 w-auto rounded-[2px] border border-[#D6BD88]/40 object-cover"
+            className="h-9 w-auto rounded-[2px] border border-[#C6A66B]/40 object-cover"
           />
-          <span className="font-serif-display text-xl text-[#D6BD88]">
+          <span className="font-serif-display text-xl text-[#C6A66B]">
             C4 Hospitality
           </span>
         </Link>
@@ -94,7 +114,7 @@ export function AdminLayout({
           type="button"
           onClick={() => setSidebarOpen(false)}
           aria-label="Close sidebar"
-          className="text-[#F8F7F2]/70 lg:hidden"
+          className="text-[#F7F4ED]/70 lg:hidden"
         >
           <X className="h-5 w-5" />
         </button>
@@ -112,30 +132,37 @@ export function AdminLayout({
                 onSelect(item.id);
                 setSidebarOpen(false);
               }}
-              className={`flex w-full items-center gap-3 px-3 py-2.5 text-left text-xs font-medium transition-colors whitespace-nowrap ${
+              className={`flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-xs font-medium transition-colors whitespace-nowrap ${
                 isActive
-                  ? 'bg-[#173D32] text-[#D6BD88]'
-                  : 'text-[#F8F7F2]/75 hover:bg-[#173D32]/60 hover:text-[#F8F7F2]'
+                  ? 'bg-[#174D3F] text-[#C6A66B]'
+                  : 'text-[#F7F4ED]/80 hover:bg-[#174D3F]/60 hover:text-[#F7F4ED]'
               }`}
             >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span className="truncate">{item.label}</span>
+              <span className="flex items-center gap-3 min-w-0">
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="truncate">{item.label}</span>
+              </span>
+              {item.id === 'notifications' && unreadCount > 0 && (
+                <span className="ml-2 font-mono text-[10px] font-semibold text-[#C6A66B] tabular-nums">
+                  {unreadCount}
+                </span>
+              )}
             </button>
           );
         })}
       </nav>
 
-      <div className="border-t border-[#F8F7F2]/10 p-4 text-xs">
-        <p className="truncate font-medium text-[#F8F7F2]">{userEmail}</p>
-        <p className="mt-0.5 text-[#D6BD88] capitalize">{role} account</p>
+      <div className="border-t border-[#F7F4ED]/10 p-4 text-xs">
+        <p className="truncate font-medium text-[#F7F4ED]">{userEmail}</p>
+        <p className="mt-0.5 text-[#C6A66B] capitalize">{role.replace(/_/g, ' ')}</p>
         <div className="mt-3 flex items-center justify-between gap-2">
-          <Link to="/" className="text-[#F8F7F2]/70 hover:text-[#D6BD88]">
+          <Link to="/" className="text-[#F7F4ED]/70 hover:text-[#C6A66B]">
             View Website
           </Link>
           <button
             type="button"
             onClick={onSignOut}
-            className="inline-flex items-center gap-1.5 text-[#F8F7F2]/70 hover:text-[#F8F7F2]"
+            className="inline-flex items-center gap-1.5 text-[#F7F4ED]/70 hover:text-[#F7F4ED]"
           >
             <LogOut className="h-3.5 w-3.5" />
             Sign Out
@@ -146,13 +173,11 @@ export function AdminLayout({
   );
 
   return (
-    <div className="min-h-screen flex bg-[#F4F2EB] text-[#252A27]">
-      {/* Desktop Sidebar */}
+    <div className="min-h-screen flex bg-[#F7F4ED] text-[#202622]">
       <aside className="hidden lg:block lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen">
         {sidebarContent}
       </aside>
 
-      {/* Mobile Sidebar Overlay */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div className="w-64 h-full">{sidebarContent}</div>
@@ -166,21 +191,21 @@ export function AdminLayout({
       )}
 
       <div className="flex flex-1 flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#E5E2D9] bg-white px-5 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#E3DDD0] bg-white px-5 lg:px-8">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open sidebar menu"
-              className="border border-[#E5E2D9] p-2 text-[#173D32] lg:hidden"
+              className="border border-[#E3DDD0] p-2 text-[#123C32] lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
             <div className="min-w-0">
-              <p className="text-[11px] text-[#5A625D] truncate">
-                Admin Portal <span aria-hidden="true">/</span> {activeLabel}
+              <p className="text-[11px] text-[#575F59] truncate">
+                Admin ERP <span aria-hidden="true">/</span> {activeLabel}
               </p>
-              <h1 className="font-serif-display text-2xl font-medium text-[#173D32] leading-none truncate">
+              <h1 className="font-serif-display text-2xl font-medium text-[#123C32] leading-none truncate">
                 {activeLabel}
               </h1>
             </div>
@@ -190,7 +215,7 @@ export function AdminLayout({
             type="button"
             onClick={onRefresh}
             disabled={refreshing}
-            className="border border-[#E5E2D9] bg-[#F8F7F2] px-4 py-2 text-xs font-semibold text-[#173D32] hover:border-[#173D32] disabled:opacity-60 whitespace-nowrap shrink-0"
+            className="border border-[#E3DDD0] bg-[#F7F4ED] px-4 py-2 text-xs font-semibold text-[#123C32] hover:border-[#123C32] disabled:opacity-60 whitespace-nowrap shrink-0"
           >
             {refreshing ? 'Refreshing…' : 'Refresh Data'}
           </button>

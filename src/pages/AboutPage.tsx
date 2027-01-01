@@ -22,15 +22,15 @@ export function AboutPage({
 
   return (
     <div>
-      <section className="bg-[#102A23] text-[#F8F7F2]">
+      <section className="bg-[#123C32] text-[#F7F4ED]">
         <div className="mx-auto max-w-[1280px] px-6 py-20 lg:px-10 lg:py-24">
-          <p className="text-xs font-medium tracking-[0.16em] text-[#D6BD88]">
+          <p className="text-xs font-medium tracking-[0.16em] text-[#C6A66B]">
             About Us
           </p>
           <h1 className="mt-3 max-w-3xl font-serif-display text-5xl font-medium leading-[1.08] lg:text-6xl [text-wrap:balance]">
             Strategic Representation for Distinguished Hotels
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#F8F7F2]/80">
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#F7F4ED]/80">
             {settings.tagline}
           </p>
         </div>
@@ -39,7 +39,7 @@ export function AboutPage({
       <section className="mx-auto max-w-[1280px] px-6 py-16 lg:px-10 lg:py-24">
         <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-6">
-            <h2 className="font-serif-display text-4xl text-[#173D32]">Company Introduction</h2>
+            <h2 className="font-serif-display text-4xl text-[#174D3F]">Company Introduction</h2>
             <p className="mt-5 text-base leading-relaxed text-[#5A625D]">
               {content.aboutIntro}
             </p>
@@ -48,7 +48,7 @@ export function AboutPage({
             </p>
           </div>
           <div className="lg:col-span-6">
-            <div className="aspect-[4/3] overflow-hidden bg-[#173D32]">
+            <div className="aspect-[4/3] overflow-hidden bg-[#174D3F]">
               <SafeImage
                 src={BRAND_IMAGES.dining}
                 alt="Refined hospitality lounge managed by C4 Hospitality"
@@ -62,36 +62,36 @@ export function AboutPage({
         <div className="mt-20 grid gap-10 border-t border-[#E5E2D9] pt-16 md:grid-cols-3">
           <div>
             <p className="font-mono text-xs text-[#8A7548]">01</p>
-            <h2 className="mt-2 font-serif-display text-3xl text-[#173D32]">Our Vision</h2>
+            <h2 className="mt-2 font-serif-display text-3xl text-[#174D3F]">Our Vision</h2>
             <p className="mt-3 text-sm leading-relaxed text-[#5A625D]">{content.visionText}</p>
           </div>
           <div>
             <p className="font-mono text-xs text-[#8A7548]">02</p>
-            <h2 className="mt-2 font-serif-display text-3xl text-[#173D32]">Our Mission</h2>
+            <h2 className="mt-2 font-serif-display text-3xl text-[#174D3F]">Our Mission</h2>
             <p className="mt-3 text-sm leading-relaxed text-[#5A625D]">{content.missionText}</p>
           </div>
           <div>
             <p className="font-mono text-xs text-[#8A7548]">03</p>
-            <h2 className="mt-2 font-serif-display text-3xl text-[#173D32]">Business Philosophy</h2>
+            <h2 className="mt-2 font-serif-display text-3xl text-[#174D3F]">Business Philosophy</h2>
             <p className="mt-3 text-sm leading-relaxed text-[#5A625D]">{content.philosophyText}</p>
           </div>
         </div>
 
         <div className="mt-20 grid gap-10 border border-[#E5E2D9] bg-white p-8 lg:grid-cols-2 lg:p-12">
           <div>
-            <h2 className="font-serif-display text-3xl text-[#173D32]">Hospitality Expertise</h2>
+            <h2 className="font-serif-display text-3xl text-[#174D3F]">Hospitality Expertise</h2>
             <p className="mt-3 text-sm leading-relaxed text-[#5A625D]">
               From high-altitude seasonal destinations like Lachen to year-round hubs like Gangtok and Darjeeling, we understand Eastern Himalayan travel windows, meal plan preferences, family and group rooming needs, and B2B agent expectations.
             </p>
           </div>
           <div>
-            <h2 className="font-serif-display text-3xl text-[#173D32]">Hotel Partner Relationships</h2>
+            <h2 className="font-serif-display text-3xl text-[#174D3F]">Hotel Partner Relationships</h2>
             <p className="mt-3 text-sm leading-relaxed text-[#5A625D]">
               Our partnerships are built on clarity and confidentiality. Every property retains control over its verified descriptions, room inventory, and seasonal contract tariffs while benefiting from structured reservation follow-through.
             </p>
             <Link
               to="/partner"
-              className="mt-5 inline-block border-b border-[#173D32] pb-0.5 text-sm font-semibold text-[#173D32]"
+              className="mt-5 inline-block border-b border-[#174D3F] pb-0.5 text-sm font-semibold text-[#174D3F]"
             >
               Start a Partnership Conversation
             </Link>

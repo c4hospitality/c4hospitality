@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
+import { FileDown } from 'lucide-react';
 import { recordPayment, saveCustomer } from '../../lib/db';
+import { downloadPaymentReceiptPDF } from '../../lib/exports';
 import { formatCurrency } from '../../utils/hospitality';
 import type {
   Booking,
@@ -8,6 +10,7 @@ import type {
   Payment,
   PaymentMode,
   PaymentType,
+  SiteSettings,
 } from '../../types/hospitality';
 
 export function CustomersModule({
@@ -52,7 +55,7 @@ export function CustomersModule({
 
   return (
     <div className="space-y-6">
-      {notice && <div className="border border-[#D6BD88] bg-white px-4 py-3 text-sm text-[#173D32]">{notice}</div>}
+      {notice && <div className="border border-[#C6A66B] bg-white px-4 py-3 text-sm text-[#174D3F]">{notice}</div>}
       <div className="flex flex-wrap items-center justify-between gap-3 border border-[#E5E2D9] bg-white p-4">
         <input
           type="search"
@@ -64,15 +67,15 @@ export function CustomersModule({
         <button
           type="button"
           onClick={() => setEditing({ name: '', phone: '', whatsapp: '', email: '', address: '', remarks: '' })}
-          className="bg-[#173D32] px-4 py-2 text-xs font-semibold text-[#F8F7F2]"
+          className="bg-[#174D3F] px-4 py-2 text-xs font-semibold text-[#F7F4ED]"
         >
           Add Customer
         </button>
       </div>
 
       {editing && (
-        <form onSubmit={handleSave} className="border border-[#173D32] bg-white p-6 space-y-4">
-          <h2 className="font-serif-display text-2xl text-[#173D32]">{editing.id ? 'Edit Customer' : 'Add Customer'}</h2>
+        <form onSubmit={handleSave} className="border border-[#174D3F] bg-white p-6 space-y-4">
+          <h2 className="font-serif-display text-2xl text-[#174D3F]">{editing.id ? 'Edit Customer' : 'Add Customer'}</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <input required placeholder="Full Name *" value={editing.name || ''} onChange={(e) => setEditing({ ...editing, name: e.target.value })} className="border border-[#D9D5CA] px-3 py-2 text-xs" />
             <input required placeholder="Phone *" value={editing.phone || ''} onChange={(e) => setEditing({ ...editing, phone: e.target.value })} className="border border-[#D9D5CA] px-3 py-2 text-xs" />
@@ -82,7 +85,7 @@ export function CustomersModule({
             <input placeholder="Customer remarks" value={editing.remarks || ''} onChange={(e) => setEditing({ ...editing, remarks: e.target.value })} className="border border-[#D9D5CA] px-3 py-2 text-xs sm:col-span-2" />
           </div>
           <div className="flex gap-3">
-            <button type="submit" className="bg-[#173D32] px-5 py-2 text-xs font-semibold text-[#F8F7F2]">Save</button>
+            <button type="submit" className="bg-[#174D3F] px-5 py-2 text-xs font-semibold text-[#F7F4ED]">Save</button>
             <button type="button" onClick={() => setEditing(null)} className="border border-[#E5E2D9] px-5 py-2 text-xs">Cancel</button>
           </div>
         </form>
@@ -90,7 +93,7 @@ export function CustomersModule({
 
       <div className="border border-[#E5E2D9] bg-white overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-[#E5E2D9] bg-[#F8F7F2] font-semibold text-[#5A625D]">
+          <thead className="border-b border-[#E5E2D9] bg-[#F7F4ED] font-semibold text-[#5A625D]">
             <tr>
               <th className="px-4 py-3">Customer</th>
               <th className="px-4 py-3">Phone / WhatsApp</th>
@@ -111,14 +114,14 @@ export function CustomersModule({
                 const val = cBook.filter((b) => b.bookingStatus !== 'Cancelled').reduce((s, b) => s + (b.totalAmount || 0), 0);
                 return (
                   <tr key={c.id}>
-                    <td className="px-4 py-3 font-medium text-[#173D32]">{c.name}</td>
+                    <td className="px-4 py-3 font-medium text-[#174D3F]">{c.name}</td>
                     <td className="px-4 py-3 tabular-nums">{c.phone}{c.whatsapp && c.whatsapp !== c.phone ? ` / ${c.whatsapp}` : ''}</td>
                     <td className="px-4 py-3">{c.email}</td>
                     <td className="px-4 py-3 text-right font-mono tabular-nums">{cEnq.length}</td>
                     <td className="px-4 py-3 text-right font-mono tabular-nums">{cBook.length}</td>
                     <td className="px-4 py-3 text-right font-mono tabular-nums">{formatCurrency(val)}</td>
                     <td className="px-4 py-3 text-right">
-                      <button type="button" onClick={() => setEditing(c)} className="font-semibold text-[#173D32]">Edit</button>
+                      <button type="button" onClick={() => setEditing(c)} className="font-semibold text-[#174D3F]">Edit</button>
                     </td>
                   </tr>
                 );
@@ -134,10 +137,12 @@ export function CustomersModule({
 export function PaymentsModule({
   bookings,
   payments,
+  settings,
   onRefresh,
 }: {
   bookings: Booking[];
   payments: Payment[];
+  settings: SiteSettings;
   onRefresh: () => Promise<void>;
 }) {
   const [bookingId, setBookingId] = useState(bookings[0]?.id || '');
@@ -147,10 +152,21 @@ export function PaymentsModule({
   const [paymentMode, setPaymentMode] = useState<PaymentMode>('Bank Transfer');
   const [transactionRef, setTransactionRef] = useState('');
   const [remarks, setRemarks] = useState('');
+  const [search, setSearch] = useState('');
   const [notice, setNotice] = useState('');
   const [saving, setSaving] = useState(false);
 
   const selectedBooking = bookings.find((b) => b.id === bookingId);
+
+  const filteredPayments = useMemo(() => {
+    const q = search.toLowerCase().trim();
+    if (!q) return payments;
+    return payments.filter((p) =>
+      `${p.bookingRef} ${p.customerName || ''} ${p.hotelName || ''} ${p.transactionRef || ''} ${p.paymentMode}`
+        .toLowerCase()
+        .includes(q),
+    );
+  }, [payments, search]);
 
   const handleRecord = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -160,8 +176,7 @@ export function PaymentsModule({
     }
     setSaving(true);
     try {
-      const existingForBooking = payments.filter((p) => p.bookingId === selectedBooking.id);
-      await recordPayment(
+      const result = await recordPayment(
         {
           bookingId: selectedBooking.id,
           bookingRef: selectedBooking.bookingRef,
@@ -175,12 +190,13 @@ export function PaymentsModule({
           remarks,
         },
         selectedBooking,
-        existingForBooking,
       );
       setAmount('');
       setTransactionRef('');
       setRemarks('');
-      setNotice(`Payment recorded for ${selectedBooking.bookingRef}. Booking balance updated.`);
+      setNotice(
+        `${paymentType} recorded for ${selectedBooking.bookingRef}. Updated balance: ${formatCurrency(result.balanceAmount)} (${result.paymentStatus}).`,
+      );
       await onRefresh();
     } catch (err) {
       setNotice(`Error: ${err instanceof Error ? err.message : 'Unable to record payment'}`);
@@ -191,10 +207,10 @@ export function PaymentsModule({
 
   return (
     <div className="space-y-6">
-      {notice && <div className="border border-[#D6BD88] bg-white px-4 py-3 text-sm text-[#173D32]">{notice}</div>}
+      {notice && <div className="border border-[#C6A66B] bg-white px-4 py-3 text-sm text-[#174D3F]">{notice}</div>}
 
       <form onSubmit={handleRecord} className="border border-[#E5E2D9] bg-white p-6 space-y-4">
-        <h2 className="font-serif-display text-2xl text-[#173D32]">Record Manual Payment</h2>
+        <h2 className="font-serif-display text-2xl text-[#174D3F]">Record Manual Payment</h2>
         <p className="text-xs text-[#5A625D]">No payment gateway is connected. Record offline transfers, UPI, cash, or refunds manually; booking balances recalculate automatically.</p>
         <div className="grid gap-4 sm:grid-cols-3">
           <select required value={bookingId} onChange={(e) => setBookingId(e.target.value)} className="border border-[#D9D5CA] px-3 py-2 text-xs sm:col-span-2">
@@ -224,14 +240,26 @@ export function PaymentsModule({
           <input placeholder="Transaction Reference" value={transactionRef} onChange={(e) => setTransactionRef(e.target.value)} className="border border-[#D9D5CA] px-3 py-2 text-xs" />
           <input placeholder="Remarks" value={remarks} onChange={(e) => setRemarks(e.target.value)} className="border border-[#D9D5CA] px-3 py-2 text-xs sm:col-span-2" />
         </div>
-        <button type="submit" disabled={saving} className="bg-[#173D32] px-6 py-2.5 text-xs font-semibold text-[#F8F7F2]">
+        <button type="submit" disabled={saving} className="bg-[#174D3F] px-6 py-2.5 text-xs font-semibold text-[#F7F4ED]">
           {saving ? 'Recording…' : 'Record Payment'}
         </button>
       </form>
 
+      <div className="flex flex-wrap items-center justify-between gap-3 border border-[#E5E2D9] bg-white p-4">
+        <input
+          type="search"
+          aria-label="Search payment ledger"
+          placeholder="Search ref, guest, hotel, transaction ref…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-80 max-w-full border border-[#D9D5CA] px-3 py-2 text-xs"
+        />
+        <span className="text-xs text-[#5A625D] tabular-nums">{filteredPayments.length} transaction(s)</span>
+      </div>
+
       <div className="border border-[#E5E2D9] bg-white overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-[#E5E2D9] bg-[#F8F7F2] font-semibold text-[#5A625D]">
+          <thead className="border-b border-[#E5E2D9] bg-[#F7F4ED] font-semibold text-[#5A625D]">
             <tr>
               <th className="px-4 py-3">Date</th>
               <th className="px-4 py-3">Booking Ref</th>
@@ -239,21 +267,32 @@ export function PaymentsModule({
               <th className="px-4 py-3">Type</th>
               <th className="px-4 py-3">Mode / Ref</th>
               <th className="px-4 py-3 text-right">Amount</th>
+              <th className="px-4 py-3 text-right">Receipt</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E5E2D9]">
-            {payments.length === 0 ? (
-              <tr><td colSpan={6} className="px-4 py-10 text-center text-[#5A625D]">No payment transactions recorded yet.</td></tr>
+            {filteredPayments.length === 0 ? (
+              <tr><td colSpan={7} className="px-4 py-10 text-center text-[#5A625D]">No payment transactions recorded yet.</td></tr>
             ) : (
-              payments.map((p) => (
+              filteredPayments.map((p) => (
                 <tr key={p.id}>
                   <td className="px-4 py-3 tabular-nums font-mono">{p.paymentDate}</td>
-                  <td className="px-4 py-3 font-mono text-[#173D32]">{p.bookingRef}</td>
+                  <td className="px-4 py-3 font-mono text-[#174D3F]">{p.bookingRef}</td>
                   <td className="px-4 py-3">{p.customerName || '—'} · {p.hotelName || '—'}</td>
                   <td className="px-4 py-3">{p.paymentType}</td>
                   <td className="px-4 py-3 text-[#5A625D]">{p.paymentMode}{p.transactionRef ? ` · ${p.transactionRef}` : ''}</td>
-                  <td className={`px-4 py-3 text-right font-mono tabular-nums font-medium ${p.paymentType === 'Refund' ? 'text-[#9B2C2C]' : 'text-[#173D32]'}`}>
+                  <td className={`px-4 py-3 text-right font-mono tabular-nums font-medium ${p.paymentType === 'Refund' ? 'text-[#9B2C2C]' : 'text-[#174D3F]'}`}>
                     {p.paymentType === 'Refund' ? '-' : ''}{formatCurrency(p.amount)}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <button
+                      type="button"
+                      onClick={() => downloadPaymentReceiptPDF(p, settings)}
+                      className="inline-flex items-center gap-1 font-semibold text-[#174D3F] hover:underline"
+                    >
+                      <FileDown className="h-3.5 w-3.5" />
+                      PDF
+                    </button>
                   </td>
                 </tr>
               ))

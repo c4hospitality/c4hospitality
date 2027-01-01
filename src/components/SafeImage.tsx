@@ -7,9 +7,18 @@ interface SafeImageProps {
   alt: string;
   className?: string;
   fallbackTitle?: string;
+  loading?: 'eager' | 'lazy';
+  fetchPriority?: 'high' | 'low' | 'auto';
 }
 
-export function SafeImage({ src, alt, className = '', fallbackTitle }: SafeImageProps) {
+export function SafeImage({
+  src,
+  alt,
+  className = '',
+  fallbackTitle,
+  loading = 'lazy',
+  fetchPriority = 'auto',
+}: SafeImageProps) {
   const [failed, setFailed] = useState(false);
   const validSrc = isSafeHttpUrl(src) ? src : undefined;
 
@@ -18,11 +27,11 @@ export function SafeImage({ src, alt, className = '', fallbackTitle }: SafeImage
       <div
         role="img"
         aria-label={alt}
-        className={`flex flex-col items-center justify-center bg-[#173D32] text-[#D6BD88] ${className}`}
+        className={`flex flex-col items-center justify-center bg-[#174D3F] text-[#C6A66B] ${className}`}
       >
         <Mountain className="h-8 w-8 opacity-80" strokeWidth={1.25} />
         {fallbackTitle && (
-          <span className="mt-2 font-serif-display text-lg tracking-wide text-[#F8F7F2]/90">
+          <span className="mt-2 font-serif-display text-lg tracking-wide text-[#F7F4ED]/90">
             {fallbackTitle}
           </span>
         )}
@@ -34,6 +43,8 @@ export function SafeImage({ src, alt, className = '', fallbackTitle }: SafeImage
     <img
       src={validSrc}
       alt={alt}
+      loading={loading}
+      fetchPriority={fetchPriority}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}

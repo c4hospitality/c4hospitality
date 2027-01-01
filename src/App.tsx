@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PublicLayout } from './components/PublicLayout';
 import { RouterProvider, useRouter } from './lib/router';
-import { testFirestoreConnection } from './lib/firebase';
 import {
   fetchPublicHotels,
   fetchSitePageContent,
@@ -21,7 +20,14 @@ import { ServicesPage } from './pages/ServicesPage';
 import { EnquirePage } from './pages/EnquirePage';
 import { PartnerPage } from './pages/PartnerPage';
 import { ContactPage } from './pages/ContactPage';
-import { PrivacyPage, TermsPage } from './pages/LegalPages';
+import { B2BPortalPage } from './pages/B2BPortalPage';
+import {
+  CancellationPolicyPage,
+  CookiePolicyPage,
+  NotFoundPage,
+  PrivacyPage,
+  TermsPage,
+} from './pages/LegalPages';
 import { AdminApp } from './pages/AdminApp';
 import type { Hotel, SitePageContent, SiteSettings } from './types/hospitality';
 
@@ -43,11 +49,10 @@ function AppRoutes() {
   }, []);
 
   useEffect(() => {
-    testFirestoreConnection();
     loadPublicData();
   }, [loadPublicData]);
 
-  // Protected Admin Backend route
+  // Protected Admin ERP route (separate layout from public website)
   if (path === '/admin' || path.startsWith('/admin/')) {
     return <AdminApp onPublicDataChanged={loadPublicData} />;
   }
@@ -62,24 +67,34 @@ function AppRoutes() {
   } else if (path.startsWith('/hotels/')) {
     const slug = decodeURIComponent(path.replace('/hotels/', '').replace(/\/$/, ''));
     const hotel = hotels.find((h) => h.slug === slug || h.id === slug) ?? null;
-    pageNode = <HotelDetailPage hotel={hotel} />;
+    pageNode = <HotelDetailPage hotel={hotel} settings={settings} />;
   } else if (path === '/services') {
     pageNode = <ServicesPage content={content} />;
   } else if (path === '/enquire') {
     pageNode = <EnquirePage hotels={hotels} settings={settings} />;
   } else if (path === '/partner') {
     pageNode = <PartnerPage />;
+  } else if (path === '/b2b') {
+    pageNode = <B2BPortalPage hotels={hotels} settings={settings} />;
   } else if (path === '/contact') {
     pageNode = <ContactPage settings={settings} />;
   } else if (path === '/privacy') {
     pageNode = <PrivacyPage content={content} settings={settings} />;
   } else if (path === '/terms') {
     pageNode = <TermsPage content={content} settings={settings} />;
+  } else if (path === '/cancellation') {
+    pageNode = <CancellationPolicyPage content={content} settings={settings} />;
+  } else if (path === '/cookies') {
+    pageNode = <CookiePolicyPage content={content} settings={settings} />;
   } else {
-    pageNode = <HomePage hotels={hotels} settings={settings} content={content} />;
+    pageNode = <NotFoundPage />;
   }
 
-  return <PublicLayout settings={settings} hotels={hotels}>{pageNode}</PublicLayout>;
+  return (
+    <PublicLayout settings={settings} hotels={hotels}>
+      {pageNode}
+    </PublicLayout>
+  );
 }
 
 export default function App() {
