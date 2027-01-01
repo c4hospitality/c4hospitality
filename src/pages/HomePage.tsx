@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -7,6 +7,8 @@ import {
   ChevronDown,
   Compass,
   MapPin,
+  Pause,
+  Play,
   Search,
   ShieldCheck,
   Users,
@@ -21,6 +23,8 @@ interface HomePageProps {
   settings: SiteSettings;
   content: SitePageContent;
 }
+
+const HERO_VIDEO_SRC = '/assets/hero-sikkim.mp4';
 
 const CAPABILITY_TABS = [
   {
@@ -170,11 +174,40 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
   const [activeTabId, setActiveTabId] = useState<string>('sales');
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [isVideoPaused, setIsVideoPaused] = useState(false);
+
   // Quick Enquiry Hero Bar state (inspired by sumiyashshreehotels.com)
   const [barHotelId, setBarHotelId] = useState<string>(hotels[0]?.id || '');
   const [barCheckIn, setBarCheckIn] = useState<string>('');
   const [barCheckOut, setBarCheckOut] = useState<string>('');
   const [barPresetIdx, setBarPresetIdx] = useState<number>(0);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.defaultMuted = true;
+    video.muted = true;
+    video.playsInline = true;
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise
+        .then(() => setIsVideoPaused(false))
+        .catch(() => setIsVideoPaused(true));
+    }
+  }, []);
+
+  const toggleHeroVideo = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      void video.play().catch(() => {});
+      setIsVideoPaused(false);
+    } else {
+      video.pause();
+      setIsVideoPaused(true);
+    }
+  };
 
   useEffect(() => {
     if (!barHotelId && hotels[0]?.id) {
@@ -244,18 +277,30 @@ export function HomePage({ hotels, settings, content }: HomePageProps) {
     <div>
       {/* Full-Bleed Hero Section with Quick Enquiry Bar (inspired by sumiyashshreehotels.com) */}
       <section className="relative min-h-[620px] lg:min-h-[680px] flex flex-col justify-end bg-[#123C32] overflow-hidden">
-        <SafeImage
-          src={BRAND_IMAGES.hero}
-          alt="Luxury Himalayan boutique hotel overlooking misty mountain peaks in Sikkim"
+        <video
+          ref={videoRef}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          aria-hidden="true"
           className="absolute inset-0 h-full w-full object-cover object-center"
-          fallbackTitle="C4 Hospitality"
-          loading="eager"
-          fetchPriority="high"
-        />
+        >
+          <source src={HERO_VIDEO_SRC} type="video/mp4" />
+        </video>
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#123C32]/95 via-[#123C32]/55 to-[#123C32]/30"
+          className="absolute inset-0 bg-gradient-to-t from-[#123C32]/92 via-[#123C32]/52 to-[#123C32]/32"
         />
+        <button
+          type="button"
+          onClick={toggleHeroVideo}
+          aria-label={isVideoPaused ? 'Play background video' : 'Pause background video'}
+          className="absolute right-5 top-5 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#F7F4ED]/30 bg-[#123C32]/55 text-[#F7F4ED] backdrop-blur-sm transition-colors hover:border-[#C6A66B] hover:text-[#C6A66B]"
+        >
+          {isVideoPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+        </button>
 
         <motion.div
           initial={{ opacity: 0, y: 18 }}
