@@ -76,3 +76,33 @@ export async function sendStaffEmailNotification(
     };
   }
 }
+
+export type WebsiteLeadType = 'enquiry' | 'partner' | 'contact' | 'b2b_agent';
+
+/**
+ * Triggers the hardened `notify-lead` Supabase Edge Function so every new
+ * website enquiry, partner lead, contact message, or B2B agent application
+ * is emailed to c4reservation@gmail.com (company_settings.notification_email).
+ *
+ * Strictly fire-and-forget: never throws or blocks form submission if the
+ * Edge Function or email provider is still being configured.
+ */
+export async function notifyNewWebsiteLead(
+  type: WebsiteLeadType,
+  recordId: string,
+): Promise<void> {
+  if (!supabase || !recordId) return;
+  try {
+    const { error } = await supabase.functions.invoke('notify-lead', {
+      body: { type, recordId },
+    });
+    if (error) {
+      console.warn('[C4 Lead Notification] Email alert not sent:', error.message);
+    }
+  } catch (err) {
+    console.warn(
+      '[C4 Lead Notification] Unable to reach notify-lead function:',
+      err instanceof Error ? err.message : err,
+    );
+  }
+}

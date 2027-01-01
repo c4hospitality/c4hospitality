@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PublicLayout } from './components/PublicLayout';
 import { RouterProvider, useRouter } from './lib/router';
@@ -20,7 +20,6 @@ import { ServicesPage } from './pages/ServicesPage';
 import { EnquirePage } from './pages/EnquirePage';
 import { PartnerPage } from './pages/PartnerPage';
 import { ContactPage } from './pages/ContactPage';
-import { B2BPortalPage } from './pages/B2BPortalPage';
 import {
   CancellationPolicyPage,
   CookiePolicyPage,
@@ -28,8 +27,32 @@ import {
   PrivacyPage,
   TermsPage,
 } from './pages/LegalPages';
-import { AdminApp } from './pages/AdminApp';
 import type { Hotel, SitePageContent, SiteSettings } from './types/hospitality';
+
+const B2BPortalPage = lazy(() =>
+  import('./pages/B2BPortalPage').then((m) => ({ default: m.B2BPortalPage })),
+);
+const AdminApp = lazy(() =>
+  import('./pages/AdminApp').then((m) => ({ default: m.AdminApp })),
+);
+
+function RouteLoader({ dark = false }: { dark?: boolean }) {
+  return (
+    <div
+      className={`flex min-h-[55vh] flex-col items-center justify-center px-6 py-20 text-center ${
+        dark ? 'min-h-screen bg-[#123C32] text-[#F7F4ED]' : 'bg-[#F7F4ED] text-[#123C32]'
+      }`}
+    >
+      <span
+        className={`h-8 w-8 animate-spin rounded-full border-2 border-t-transparent ${
+          dark ? 'border-[#C6A66B]' : 'border-[#123C32]'
+        }`}
+        aria-hidden="true"
+      />
+      <p className="mt-4 font-serif-display text-xl tracking-wide">Loading C4 Hospitality…</p>
+    </div>
+  );
+}
 
 function AppRoutes() {
   const { path } = useRouter();
@@ -52,9 +75,13 @@ function AppRoutes() {
     loadPublicData();
   }, [loadPublicData]);
 
-  // Protected Admin ERP route (separate layout from public website)
+  // Protected Admin ERP route (separate layout & lazy-loaded chunk from public website)
   if (path === '/admin' || path.startsWith('/admin/')) {
-    return <AdminApp onPublicDataChanged={loadPublicData} />;
+    return (
+      <Suspense fallback={<RouteLoader dark />}>
+        <AdminApp onPublicDataChanged={loadPublicData} />
+      </Suspense>
+    );
   }
 
   let pageNode: React.ReactNode;
@@ -75,7 +102,11 @@ function AppRoutes() {
   } else if (path === '/partner') {
     pageNode = <PartnerPage />;
   } else if (path === '/b2b') {
-    pageNode = <B2BPortalPage hotels={hotels} settings={settings} />;
+    pageNode = (
+      <Suspense fallback={<RouteLoader />}>
+        <B2BPortalPage hotels={hotels} settings={settings} />
+      </Suspense>
+    );
   } else if (path === '/contact') {
     pageNode = <ContactPage settings={settings} />;
   } else if (path === '/privacy') {

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, MessageCircle, Plus, Trash2 } from 'lucide-react';
 import { Link, updateDocumentSeo, useRouter } from '../lib/router';
 import { fetchPublicRoomCategories, submitReservationEnquiry } from '../lib/db';
 import { ENQUIRY_CONFIRMATION_MESSAGE } from '../lib/seedData';
@@ -11,6 +11,12 @@ import {
   validatePhone,
 } from '../utils/hospitality';
 import type { Hotel, RoomCategory, SiteSettings } from '../types/hospitality';
+
+interface RoomSelectionRow {
+  id: string;
+  category: string;
+  count: number;
+}
 
 interface EnquirePageProps {
   hotels: Hotel[];
@@ -49,6 +55,8 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
     return Number.isInteger(n) && n >= 1 && n <= 15 ? n : 1;
   }, [initialParams]);
 
+  const initialRoomParam = useMemo(() => initialParams.get('room') || '', [initialParams]);
+
   const [customerName, setCustomerName] = useState('');
   const [mobileNumber, setMobileNumber] = useState('');
   const [whatsappNumber, setWhatsappNumber] = useState('');
@@ -58,8 +66,9 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
   const [checkOut, setCheckOut] = useState(initialCheckOut);
   const [adults, setAdults] = useState(initialAdults);
   const [children, setChildren] = useState(0);
-  const [rooms, setRooms] = useState(initialRooms);
-  const [roomCategory, setRoomCategory] = useState('');
+  const [roomSelections, setRoomSelections] = useState<RoomSelectionRow[]>([
+    { id: 'room-1', category: initialRoomParam, count: initialRooms },
+  ]);
   const [mealPlan, setMealPlan] = useState('To Be Confirmed');
   const [specialRequests, setSpecialRequests] = useState('');
   const [websiteHp, setWebsiteHp] = useState('');
@@ -91,6 +100,43 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
 
   const selectedHotel = hotels.find((h) => h.id === hotelId);
   const nights = calculateNights(checkIn, checkOut);
+  const totalRooms = Math.max(
+    1,
+    roomSelections.reduce((sum, r) => sum + (Number.isFinite(r.count) && r.count > 0 ? Math.floor(r.count) : 0), 0),
+  );
+  const roomBreakdownText = roomSelections
+    .filter((r) => r.count > 0)
+    .map((r) => `${r.count}× ${r.category.trim() || 'Best available category'}`)
+    .join(', ');
+
+  const liveWhatsAppMessage = [
+    `Hello C4 Hospitality, I would like to enquire about a reservation:`,
+    selectedHotel ? `• Property: ${selectedHotel.name} (${selectedHotel.city})` : null,
+    checkIn && checkOut ? `• Dates: ${checkIn} to ${checkOut} (${nights} ${nights === 1 ? 'night' : 'nights'})` : null,
+    `• Guests: ${adults} Adults${children > 0 ? `, ${children} Children` : ''}`,
+    `• Rooms: ${totalRooms} (${roomBreakdownText})`,
+    `• Meal Plan: ${mealPlan}`,
+    customerName.trim() ? `• Name: ${customerName.trim()}` : null,
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const liveWaUrl = buildWhatsAppUrl(settings.whatsappNumber, liveWhatsAppMessage);
+
+  const addRoomRow = () => {
+    setRoomSelections((prev) => [
+      ...prev,
+      { id: `room-${Date.now()}-${prev.length}`, category: '', count: 1 },
+    ]);
+  };
+
+  const removeRoomRow = (id: string) => {
+    setRoomSelections((prev) => (prev.length > 1 ? prev.filter((r) => r.id !== id) : prev));
+  };
+
+  const updateRoomRow = (id: string, patch: Partial<RoomSelectionRow>) => {
+    setRoomSelections((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -112,6 +158,11 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
       return;
     }
 
+    const composedCategory =
+      roomSelections.length > 1 || roomSelections[0]?.category.trim()
+        ? roomBreakdownText.slice(0, 180)
+        : undefined;
+
     const parsed = reservationEnquirySchema.safeParse({
       customerName,
       mobileNumber,
@@ -123,8 +174,8 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
       checkOut,
       adults,
       children,
-      rooms,
-      roomCategory: roomCategory || undefined,
+      rooms: totalRooms,
+      roomCategory: composedCategory,
       mealPlan: mealPlan || undefined,
       specialRequests: specialRequests || undefined,
     });
@@ -141,7 +192,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
         hotel_slug: selectedHotel.slug,
         hotel_name: selectedHotel.name,
         nights,
-        rooms,
+        rooms: totalRooms,
       });
       setSubmittedRef(result.referenceNumber);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -160,7 +211,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
   if (submittedRef) {
     const waUrl = buildWhatsAppUrl(
       settings.whatsappNumber,
-      `Hello C4 Hospitality, I submitted enquiry ${submittedRef} for ${selectedHotel?.name || 'a hotel stay'} (${checkIn} to ${checkOut}).`,
+      `Hello C4 Hospitality, I submitted enquiry ${submittedRef}.\n${liveWhatsAppMessage}`,
     );
     return (
       <section className="mx-auto max-w-[760px] px-6 py-20 lg:py-28">
@@ -190,8 +241,11 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
             <div>
               <dt className="text-xs text-[#5A625D]">Guests &amp; Rooms</dt>
               <dd className="mt-1 font-medium tabular-nums">
-                {rooms} {rooms === 1 ? 'room' : 'rooms'} · {adults} adults · {children} children
+                {totalRooms} {totalRooms === 1 ? 'room' : 'rooms'} · {adults} adults · {children} children
               </dd>
+              {roomBreakdownText && (
+                <dd className="mt-1 text-xs text-[#5A625D]">{roomBreakdownText}</dd>
+              )}
             </div>
             <div>
               <dt className="text-xs text-[#5A625D]">Status</dt>
@@ -226,6 +280,18 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
                 Follow Up on WhatsApp
               </a>
             )}
+            <a
+              href={`mailto:${encodeURIComponent(
+                settings.email && !settings.email.startsWith('[')
+                  ? settings.email.trim()
+                  : 'c4reservation@gmail.com',
+              )}?subject=${encodeURIComponent(
+                `Enquiry ${submittedRef} – ${selectedHotel?.name || 'C4 Hospitality'}`,
+              )}&body=${encodeURIComponent(liveWhatsAppMessage)}`}
+              className="border border-[#C6A66B] px-6 py-3 text-sm font-semibold text-[#123C32] hover:bg-[#F7F4ED]"
+            >
+              Send Copy via Email
+            </a>
           </div>
         </div>
       </section>
@@ -410,21 +476,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
                   />
                 </div>
 
-                <div>
-                  <label htmlFor="enq-rooms" className="block text-xs font-medium text-[#202622]">
-                    Number of Rooms *
-                  </label>
-                  <input
-                    id="enq-rooms"
-                    type="number"
-                    min={1}
-                    max={50}
-                    value={rooms}
-                    onChange={(e) => setRooms(Number(e.target.value))}
-                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#174D3F] focus:outline-none"
-                  />
-                </div>
-                <div>
+                <div className="sm:col-span-2">
                   <label htmlFor="enq-meal" className="block text-xs font-medium text-[#202622]">
                     Preferred Meal Plan
                   </label>
@@ -442,34 +494,87 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
                   </select>
                 </div>
 
-                <div className="sm:col-span-2">
-                  <label htmlFor="enq-room-cat" className="block text-xs font-medium text-[#202622]">
-                    Preferred Room Category
-                  </label>
-                  {availableRooms.length > 0 ? (
-                    <select
-                      id="enq-room-cat"
-                      value={roomCategory}
-                      onChange={(e) => setRoomCategory(e.target.value)}
-                      className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm focus:border-[#174D3F] focus:outline-none"
+                <div className="sm:col-span-2 space-y-3 border-t border-[#E5E2D9] pt-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-semibold text-[#202622]">
+                        Room Categories &amp; Quantities *
+                      </p>
+                      <p className="text-[11px] text-[#5A625D]">
+                        Total rooms selected: <strong className="tabular-nums text-[#174D3F]">{totalRooms}</strong>
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={addRoomRow}
+                      className="inline-flex items-center gap-1 border border-[#174D3F] px-3 py-1.5 text-xs font-semibold text-[#174D3F] hover:bg-[#174D3F] hover:text-[#F7F4ED]"
                     >
-                      <option value="">Share best available options</option>
-                      {availableRooms.map((r) => (
-                        <option key={r.id} value={r.name}>
-                          {r.name}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <input
-                      id="enq-room-cat"
-                      type="text"
-                      value={roomCategory}
-                      onChange={(e) => setRoomCategory(e.target.value)}
-                      placeholder="Optional preference (or leave blank for available options)"
-                      className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm focus:border-[#174D3F] focus:outline-none"
-                    />
-                  )}
+                      <Plus className="h-3.5 w-3.5" />
+                      Add Room Category
+                    </button>
+                  </div>
+
+                  {roomSelections.map((row, index) => (
+                    <div key={row.id} className="grid gap-3 sm:grid-cols-12 items-end bg-[#F7F4ED]/50 p-3 border border-[#E5E2D9]">
+                      <div className="sm:col-span-8">
+                        <label htmlFor={`enq-cat-${row.id}`} className="block text-[11px] font-medium text-[#5A625D]">
+                          Category {index + 1}
+                        </label>
+                        {availableRooms.length > 0 ? (
+                          <select
+                            id={`enq-cat-${row.id}`}
+                            value={row.category}
+                            onChange={(e) => updateRoomRow(row.id, { category: e.target.value })}
+                            className="mt-1 w-full border border-[#D9D5CA] bg-white px-3 py-2 text-sm focus:border-[#174D3F] focus:outline-none"
+                          >
+                            <option value="">Share best available options</option>
+                            {availableRooms.map((r) => (
+                              <option key={r.id} value={r.name}>
+                                {r.name} (max {r.maxOccupancy} guests)
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          <input
+                            id={`enq-cat-${row.id}`}
+                            type="text"
+                            value={row.category}
+                            onChange={(e) => updateRoomRow(row.id, { category: e.target.value })}
+                            placeholder="Optional preference (e.g. Deluxe, Family)"
+                            className="mt-1 w-full border border-[#D9D5CA] bg-white px-3 py-2 text-sm focus:border-[#174D3F] focus:outline-none"
+                          />
+                        )}
+                      </div>
+                      <div className="sm:col-span-3">
+                        <label htmlFor={`enq-cnt-${row.id}`} className="block text-[11px] font-medium text-[#5A625D]">
+                          Rooms
+                        </label>
+                        <input
+                          id={`enq-cnt-${row.id}`}
+                          type="number"
+                          min={1}
+                          max={30}
+                          value={row.count}
+                          onChange={(e) =>
+                            updateRoomRow(row.id, { count: Math.max(1, Number(e.target.value) || 1) })
+                          }
+                          className="mt-1 w-full border border-[#D9D5CA] bg-white px-3 py-2 text-sm tabular-nums focus:border-[#174D3F] focus:outline-none"
+                        />
+                      </div>
+                      <div className="sm:col-span-1 flex justify-end">
+                        {roomSelections.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeRoomRow(row.id)}
+                            aria-label="Remove room category"
+                            className="inline-flex h-9 w-9 items-center justify-center border border-[#D9D5CA] text-[#9B2C2C] hover:bg-[#FEF2F2]"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
                 </div>
 
                 <div className="sm:col-span-2">
@@ -491,20 +596,76 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
             <div className="flex flex-col gap-3 border-t border-[#E5E2D9] pt-6 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs text-[#5A625D]">
                 {nights > 0
-                  ? `Estimated stay length: ${nights} ${nights === 1 ? 'night' : 'nights'}`
+                  ? `${nights} ${nights === 1 ? 'night' : 'nights'} · ${totalRooms * nights} room-${totalRooms * nights === 1 ? 'night' : 'nights'}`
                   : 'Submitting sends a booking enquiry request.'}
               </p>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="bg-[#174D3F] px-8 py-3.5 text-sm font-semibold text-[#F7F4ED] transition-colors hover:bg-[#123C32] disabled:opacity-60 whitespace-nowrap"
-              >
-                {submitting ? 'Submitting Enquiry…' : 'Submit Reservation Enquiry'}
-              </button>
+              <div className="flex flex-wrap gap-3">
+                {liveWaUrl && (
+                  <a
+                    href={liveWaUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() =>
+                      trackEvent('whatsapp_click', {
+                        hotel_slug: selectedHotel?.slug || '',
+                        source: 'enquire_form_prefill',
+                      })
+                    }
+                    className="inline-flex items-center justify-center gap-2 border border-[#174D3F] px-5 py-3.5 text-sm font-semibold text-[#174D3F] transition-colors hover:bg-[#174D3F] hover:text-[#F7F4ED] whitespace-nowrap"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Send on WhatsApp
+                  </a>
+                )}
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="bg-[#174D3F] px-8 py-3.5 text-sm font-semibold text-[#F7F4ED] transition-colors hover:bg-[#123C32] disabled:opacity-60 whitespace-nowrap"
+                >
+                  {submitting ? 'Submitting Enquiry…' : 'Submit Reservation Enquiry'}
+                </button>
+              </div>
             </div>
           </form>
 
           <aside className="lg:col-span-4 space-y-6">
+            <div className="border border-[#C6A66B]/45 bg-white p-7">
+              <h2 className="font-serif-display text-2xl text-[#174D3F]">Stay &amp; Tariff Estimate</h2>
+              <dl className="mt-4 space-y-2.5 border-t border-[#E5E2D9] pt-4 text-xs">
+                <div className="flex justify-between gap-2">
+                  <dt className="text-[#5A625D]">Property</dt>
+                  <dd className="font-medium text-[#174D3F] text-right">{selectedHotel?.name || '—'}</dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-[#5A625D]">Stay Length</dt>
+                  <dd className="font-medium tabular-nums">
+                    {nights > 0 ? `${nights} ${nights === 1 ? 'night' : 'nights'}` : 'Select dates'}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-[#5A625D]">Total Rooms</dt>
+                  <dd className="font-medium tabular-nums">{totalRooms}</dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-[#5A625D]">Room-Nights</dt>
+                  <dd className="font-medium tabular-nums">{nights > 0 ? totalRooms * nights : '—'}</dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-[#5A625D]">Guests</dt>
+                  <dd className="font-medium tabular-nums">
+                    {adults} Adults{children > 0 ? `, ${children} Children` : ''}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-[#5A625D]">Meal Plan</dt>
+                  <dd className="font-medium text-right">{mealPlan}</dd>
+                </div>
+              </dl>
+              <p className="mt-4 border-t border-[#E5E2D9] pt-4 text-[11px] leading-relaxed text-[#5A625D]">
+                Final tariffs depend on seasonal availability, room selection, and meal plan. We do not display unverified public rates — submit this enquiry or message us on WhatsApp for an exact written quotation.
+              </p>
+            </div>
+
             <div className="border border-[#E5E2D9] bg-white p-7">
               <h2 className="font-serif-display text-2xl text-[#174D3F]">How Our Enquiry Process Works</h2>
               <ol className="mt-5 space-y-4 text-sm text-[#5A625D]">

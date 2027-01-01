@@ -97,7 +97,20 @@ export function ContactPage({ settings }: { settings: SiteSettings }) {
               </div>
               <div>
                 <dt className="text-xs text-[#5A625D]">Email Address</dt>
-                <dd className="mt-1 font-medium text-[#202622]">{settings.email}</dd>
+                <dd className="mt-1 font-medium text-[#202622]">
+                  <a
+                    href={`mailto:${
+                      settings.email && !settings.email.startsWith('[')
+                        ? settings.email.trim()
+                        : 'c4reservation@gmail.com'
+                    }`}
+                    className="hover:text-[#174D3F] hover:underline"
+                  >
+                    {settings.email && !settings.email.startsWith('[')
+                      ? settings.email
+                      : 'c4reservation@gmail.com'}
+                  </a>
+                </dd>
               </div>
               <div>
                 <dt className="text-xs text-[#5A625D]">Registered Office Address</dt>

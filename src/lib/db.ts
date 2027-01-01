@@ -1,4 +1,5 @@
 import { isSupabaseConfigured, requireSupabase, supabase } from './supabase';
+import { notifyNewWebsiteLead } from './notifications';
 import {
   DEFAULT_PAGE_CONTENT,
   DEFAULT_SITE_SETTINGS,
@@ -412,6 +413,7 @@ export async function submitReservationEnquiry(payload: {
     .select('id, reference_number')
     .single();
   if (error || !data) throw new Error(error?.message || 'Unable to save enquiry.');
+  void notifyNewWebsiteLead('enquiry', String(data.id));
   return { id: String(data.id), referenceNumber: String(data.reference_number) };
 }
 
@@ -446,6 +448,7 @@ export async function submitPartnerEnquiry(payload: {
     .select('id')
     .single();
   if (error || !data) throw new Error(error?.message || 'Unable to submit partnership enquiry.');
+  void notifyNewWebsiteLead('partner', String(data.id));
   return String(data.id);
 }
 
@@ -470,6 +473,7 @@ export async function submitContactMessage(payload: {
     .select('id')
     .single();
   if (error || !data) throw new Error(error?.message || 'Unable to send contact message.');
+  void notifyNewWebsiteLead('contact', String(data.id));
   return String(data.id);
 }
 
@@ -502,6 +506,7 @@ export async function submitTravelAgentApplication(payload: {
     .select('id')
     .single();
   if (error || !data) throw new Error(error?.message || 'Unable to submit agency application.');
+  void notifyNewWebsiteLead('b2b_agent', String(data.id));
   return String(data.id);
 }
 

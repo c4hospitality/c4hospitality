@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
-import { Briefcase, CheckCircle2, FileDown, Lock, LogOut } from 'lucide-react';
+import { ArrowRight, Briefcase, CheckCircle2, FileDown, FileSpreadsheet, Lock, LogOut, Search } from 'lucide-react';
 import { getReadableAuthError, isSupabaseConfigured, supabase } from '../lib/supabase';
 import {
   fetchAgentAuthorizedRates,
@@ -8,7 +8,7 @@ import {
   fetchAgentOwnEnquiries,
   submitTravelAgentApplication,
 } from '../lib/db';
-import { downloadBookingVoucherPDF } from '../lib/exports';
+import { downloadBookingVoucherPDF, exportRowsToExcel, exportTableToPDF } from '../lib/exports';
 import { travelAgentApplicationSchema } from '../lib/validation';
 import { trackEvent } from '../lib/analytics';
 import { Link, updateDocumentSeo } from '../lib/router';
@@ -40,6 +40,9 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
   const [ratesLoading, setRatesLoading] = useState(false);
   const [ratesError, setRatesError] = useState('');
   const [hotelFilter, setHotelFilter] = useState('');
+  const [rateSearch, setRateSearch] = useState('');
+  const [exportNotice, setExportNotice] = useState('');
+  const [exporting, setExporting] = useState(false);
 
   // Agency application form
   const [agencyName, setAgencyName] = useState('');
@@ -174,9 +177,83 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
     }
   };
 
-  const visibleRates = hotelFilter
-    ? rates.filter((r) => r.hotelId === hotelFilter)
-    : rates;
+  const visibleRates = rates.filter((r) => {
+    if (hotelFilter && r.hotelId !== hotelFilter) return false;
+    if (!rateSearch.trim()) return true;
+    const q = rateSearch.trim().toLowerCase();
+    return (
+      (r.hotelName || '').toLowerCase().includes(q) ||
+      r.roomCategoryName.toLowerCase().includes(q) ||
+      r.season.toLowerCase().includes(q) ||
+      r.mealPlan.toLowerCase().includes(q)
+    );
+  });
+
+  const handleExportAuthorizedPdf = async () => {
+    if (visibleRates.length === 0) return;
+    setExporting(true);
+    setExportNotice('');
+    try {
+      await exportTableToPDF(
+        'c4-authorized-partner-rates',
+        'Authorized B2B Partner Rates',
+        user?.email ? `Prepared for ${user.email}` : 'Approved Agent Rates',
+        ['Property', 'Room Category', 'Season', 'Validity', 'Meal', 'Weekday', 'Weekend', 'Extra Bed', 'Tax %'],
+        visibleRates.map((r) => [
+          r.hotelName || r.hotelId,
+          r.roomCategoryName,
+          r.season,
+          `${r.validFrom} to ${r.validUntil}`,
+          r.mealPlan,
+          formatCurrency(r.agentWeekdayRate),
+          formatCurrency(r.agentWeekendRate),
+          r.agentExtraBedRate ? formatCurrency(r.agentExtraBedRate) : '—',
+          `${r.taxPercent}%`,
+        ]),
+      );
+    } catch (err) {
+      setExportNotice(err instanceof Error ? err.message : 'Unable to export PDF right now.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleExportAuthorizedExcel = async () => {
+    if (visibleRates.length === 0) return;
+    setExporting(true);
+    setExportNotice('');
+    try {
+      await exportRowsToExcel(
+        'c4-authorized-partner-rates',
+        'Authorized Rates',
+        visibleRates.map((r) => ({
+          Property: r.hotelName || r.hotelId,
+          RoomCategory: r.roomCategoryName,
+          Season: r.season,
+          ValidFrom: r.validFrom,
+          ValidUntil: r.validUntil,
+          MealPlan: r.mealPlan,
+          WeekdayRate: r.agentWeekdayRate,
+          WeekendRate: r.agentWeekendRate,
+          ExtraBedRate: r.agentExtraBedRate ?? '',
+          TaxPercent: r.taxPercent,
+        })),
+      );
+    } catch (err) {
+      setExportNotice(err instanceof Error ? err.message : 'Unable to export Excel right now.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleDownloadVoucher = async (booking: Booking) => {
+    setExportNotice('');
+    try {
+      await downloadBookingVoucherPDF(booking, settings);
+    } catch (err) {
+      setExportNotice(err instanceof Error ? err.message : 'Unable to download voucher PDF right now.');
+    }
+  };
 
   return (
     <div>
@@ -263,19 +340,59 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
                     Displays net authorized agent tariffs only. All reservations are subject to live availability verification.
                   </p>
                 </div>
-                <select
-                  value={hotelFilter}
-                  onChange={(e) => setHotelFilter(e.target.value)}
-                  className="border border-[#D9D3C4] bg-[#F7F4ED]/60 px-3 py-2 text-xs text-[#202622]"
-                >
-                  <option value="">All Properties</option>
-                  {hotels.map((h) => (
-                    <option key={h.id} value={h.id}>
-                      {h.name}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#575F59]" />
+                    <input
+                      type="search"
+                      value={rateSearch}
+                      onChange={(e) => setRateSearch(e.target.value)}
+                      placeholder="Filter room, season, meal…"
+                      className="w-48 border border-[#D9D3C4] bg-[#F7F4ED]/60 py-2 pl-8 pr-3 text-xs text-[#202622] focus:border-[#123C32] focus:outline-none"
+                    />
+                  </div>
+                  <select
+                    value={hotelFilter}
+                    onChange={(e) => setHotelFilter(e.target.value)}
+                    className="border border-[#D9D3C4] bg-[#F7F4ED]/60 px-3 py-2 text-xs text-[#202622]"
+                  >
+                    <option value="">All Properties</option>
+                    {hotels.map((h) => (
+                      <option key={h.id} value={h.id}>
+                        {h.name}
+                      </option>
+                    ))}
+                  </select>
+                  {visibleRates.length > 0 && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={exporting}
+                        onClick={handleExportAuthorizedExcel}
+                        className="inline-flex items-center gap-1.5 border border-[#E3DDD0] px-3 py-2 text-xs font-semibold text-[#123C32] hover:border-[#123C32] disabled:opacity-60"
+                      >
+                        <FileSpreadsheet className="h-3.5 w-3.5" />
+                        Excel
+                      </button>
+                      <button
+                        type="button"
+                        disabled={exporting}
+                        onClick={handleExportAuthorizedPdf}
+                        className="inline-flex items-center gap-1.5 bg-[#123C32] px-3 py-2 text-xs font-semibold text-[#F7F4ED] hover:bg-[#174D3F] disabled:opacity-60"
+                      >
+                        <FileDown className="h-3.5 w-3.5" />
+                        Rate Sheet PDF
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
+
+              {exportNotice && (
+                <div role="alert" className="mt-4 border border-[#C6A66B]/60 bg-[#F7F4ED] px-4 py-2.5 text-xs text-[#123C32]">
+                  {exportNotice}
+                </div>
+              )}
 
               {ratesLoading ? (
                 <p className="py-10 text-sm text-[#575F59]">Loading authorized rates…</p>
@@ -313,7 +430,8 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
                         <th className="py-3 pr-4 font-semibold text-right">Weekday</th>
                         <th className="py-3 pr-4 font-semibold text-right">Weekend</th>
                         <th className="py-3 pr-4 font-semibold text-right">Extra Bed</th>
-                        <th className="py-3 font-semibold text-right">Tax</th>
+                        <th className="py-3 pr-4 font-semibold text-right">Tax</th>
+                        <th className="py-3 text-right font-semibold">Action</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#E3DDD0]">
@@ -334,7 +452,16 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
                           <td className="py-3 pr-4 text-right tabular-nums">
                             {r.agentExtraBedRate ? formatCurrency(r.agentExtraBedRate) : '—'}
                           </td>
-                          <td className="py-3 text-right tabular-nums">{r.taxPercent}%</td>
+                          <td className="py-3 pr-4 text-right tabular-nums">{r.taxPercent}%</td>
+                          <td className="py-3 text-right whitespace-nowrap">
+                            <Link
+                              to={`/enquire?hotel=${encodeURIComponent(r.hotelId)}&room=${encodeURIComponent(r.roomCategoryName)}`}
+                              className="inline-flex items-center gap-1 font-semibold text-[#123C32] hover:text-[#174D3F] hover:underline"
+                            >
+                              Enquire
+                              <ArrowRight className="h-3 w-3" />
+                            </Link>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -373,7 +500,7 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
                             <td className="py-2.5 text-right">
                               <button
                                 type="button"
-                                onClick={() => downloadBookingVoucherPDF(b, settings)}
+                                onClick={() => void handleDownloadVoucher(b)}
                                 className="inline-flex items-center gap-1 font-semibold text-[#123C32] hover:underline"
                               >
                                 <FileDown className="h-3.5 w-3.5" />

@@ -19,6 +19,7 @@ export function B2BRatesModule({
   onRefresh: () => Promise<void>;
 }) {
   const [hotelFilter, setHotelFilter] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
   const [editing, setEditing] = useState<Partial<HotelRate> | null>(null);
   const [bulkPct, setBulkPct] = useState('');
   const [notice, setNotice] = useState('');
@@ -30,10 +31,19 @@ export function B2BRatesModule({
   const [calcRooms, setCalcRooms] = useState(1);
   const [calcExtraBeds, setCalcExtraBeds] = useState(0);
 
-  const filtered = useMemo(
-    () => (hotelFilter === 'All' ? rates : rates.filter((r) => r.hotelId === hotelFilter)),
-    [rates, hotelFilter],
-  );
+  const filtered = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return rates.filter((r) => {
+      if (hotelFilter !== 'All' && r.hotelId !== hotelFilter) return false;
+      if (!q) return true;
+      return (
+        (r.hotelName || '').toLowerCase().includes(q) ||
+        r.roomCategoryName.toLowerCase().includes(q) ||
+        r.season.toLowerCase().includes(q) ||
+        r.mealPlan.toLowerCase().includes(q)
+      );
+    });
+  }, [rates, hotelFilter, searchQuery]);
 
   const calcRate = rates.find((r) => r.id === calcRateId);
   const calcResult = calcRate
@@ -118,8 +128,8 @@ export function B2BRatesModule({
         <div className="flex gap-2">
           <button
             type="button"
-            onClick={() =>
-              exportRowsToExcel(
+            onClick={() => {
+              void exportRowsToExcel(
                 'c4-confidential-b2b-rates',
                 'B2B Rates',
                 filtered.map((r) => ({
@@ -137,16 +147,16 @@ export function B2BRatesModule({
                   TaxPercent: r.taxPercent,
                   Conditions: r.specialConditions ?? '',
                 })),
-              )
-            }
+              ).catch((err) => setNotice(`Error: ${err instanceof Error ? err.message : 'Excel export failed.'}`));
+            }}
             className="border border-[#C6A66B]/60 px-3 py-1.5 text-xs text-[#C6A66B]"
           >
             Export Excel
           </button>
           <button
             type="button"
-            onClick={() =>
-              exportTableToPDF(
+            onClick={() => {
+              void exportTableToPDF(
                 'c4-confidential-b2b-rates',
                 'Confidential B2B Rate Sheet',
                 'Internal C4 Hospitality Use Only',
@@ -161,8 +171,8 @@ export function B2BRatesModule({
                   r.weekendRate,
                   `${r.taxPercent}%`,
                 ]),
-              )
-            }
+              ).catch((err) => setNotice(`Error: ${err instanceof Error ? err.message : 'PDF export failed.'}`));
+            }}
             className="border border-[#F7F4ED]/40 px-3 py-1.5 text-xs text-[#F7F4ED]"
           >
             Export PDF
@@ -178,6 +188,13 @@ export function B2BRatesModule({
             <option value="All">All Hotels</option>
             {hotels.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
           </select>
+          <input
+            type="search"
+            placeholder="Search room, season, meal…"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-52 border border-[#D9D5CA] px-3 py-2 text-xs"
+          />
           {isAdmin && (
             <div className="flex items-center gap-2">
               <input

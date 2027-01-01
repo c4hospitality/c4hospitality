@@ -1,6 +1,4 @@
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import * as XLSX from 'xlsx';
+import type { jsPDF as JsPDFInstance } from 'jspdf';
 import type {
   Booking,
   HotelSettlement,
@@ -10,8 +8,20 @@ import type {
 } from '../types/hospitality';
 import { calculateNights, formatCurrency } from '../utils/hospitality';
 
+async function loadPdfLibs() {
+  const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+    import('jspdf'),
+    import('jspdf-autotable'),
+  ]);
+  return { jsPDF, autoTable };
+}
+
+async function loadXlsxLib() {
+  return import('xlsx');
+}
+
 function drawBrandHeader(
-  doc: jsPDF,
+  doc: JsPDFInstance,
   title: string,
   subtitleRight: string,
   settings: SiteSettings,
@@ -49,7 +59,7 @@ function drawBrandHeader(
   return 48;
 }
 
-function drawFooter(doc: jsPDF, settings: SiteSettings): void {
+function drawFooter(doc: JsPDFInstance, settings: SiteSettings): void {
   const pageWidth = doc.internal.pageSize.getWidth();
   doc.setDrawColor(198, 166, 107);
   doc.line(16, 268, pageWidth - 16, 268);
@@ -64,7 +74,8 @@ function drawFooter(doc: jsPDF, settings: SiteSettings): void {
   doc.text(settings.officeAddress || '', pageWidth / 2, 279, { align: 'center' });
 }
 
-export function downloadBookingVoucherPDF(booking: Booking, settings: SiteSettings): void {
+export async function downloadBookingVoucherPDF(booking: Booking, settings: SiteSettings): Promise<void> {
+  const { jsPDF, autoTable } = await loadPdfLibs();
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
   const pageWidth = doc.internal.pageSize.getWidth();
   const nights = calculateNights(booking.checkIn, booking.checkOut);
@@ -162,7 +173,8 @@ export function downloadBookingVoucherPDF(booking: Booking, settings: SiteSettin
   doc.save(`${booking.bookingRef}-voucher.pdf`);
 }
 
-export function downloadQuotationPDF(quotation: Quotation, settings: SiteSettings): void {
+export async function downloadQuotationPDF(quotation: Quotation, settings: SiteSettings): Promise<void> {
+  const { jsPDF, autoTable } = await loadPdfLibs();
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
   const pageWidth = doc.internal.pageSize.getWidth();
   let y = drawBrandHeader(
@@ -243,7 +255,8 @@ export function downloadQuotationPDF(quotation: Quotation, settings: SiteSetting
   doc.save(`${quotation.quotationRef}-v${quotation.version}.pdf`);
 }
 
-export function downloadPaymentReceiptPDF(payment: Payment, settings: SiteSettings): void {
+export async function downloadPaymentReceiptPDF(payment: Payment, settings: SiteSettings): Promise<void> {
+  const { jsPDF, autoTable } = await loadPdfLibs();
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
   const y = drawBrandHeader(
     doc,
@@ -271,7 +284,8 @@ export function downloadPaymentReceiptPDF(payment: Payment, settings: SiteSettin
   doc.save(`${payment.bookingRef}-receipt-${payment.paymentDate}.pdf`);
 }
 
-export function downloadSettlementStatementPDF(settlement: HotelSettlement, settings: SiteSettings): void {
+export async function downloadSettlementStatementPDF(settlement: HotelSettlement, settings: SiteSettings): Promise<void> {
+  const { jsPDF, autoTable } = await loadPdfLibs();
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
   const y = drawBrandHeader(
     doc,
@@ -302,11 +316,12 @@ export function downloadSettlementStatementPDF(settlement: HotelSettlement, sett
   doc.save(`${settlement.settlementRef}-statement.pdf`);
 }
 
-export function exportRowsToExcel(
+export async function exportRowsToExcel(
   filename: string,
   sheetName: string,
   rows: Record<string, string | number | boolean | null | undefined>[],
-): void {
+): Promise<void> {
+  const XLSX = await loadXlsxLib();
   const worksheet = XLSX.utils.json_to_sheet(rows);
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, sheetName.slice(0, 31));
@@ -314,13 +329,14 @@ export function exportRowsToExcel(
   XLSX.writeFile(workbook, safeName);
 }
 
-export function exportTableToPDF(
+export async function exportTableToPDF(
   filename: string,
   title: string,
   subtitle: string,
   headers: string[],
   rows: (string | number)[][],
-): void {
+): Promise<void> {
+  const { jsPDF, autoTable } = await loadPdfLibs();
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   doc.setFillColor(18, 60, 50);
   doc.rect(0, 0, doc.internal.pageSize.getWidth(), 24, 'F');

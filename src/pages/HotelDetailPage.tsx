@@ -1,5 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowLeft, MapPin } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  Expand,
+  ExternalLink,
+  MapPin,
+  X,
+} from 'lucide-react';
 import { Link, updateDocumentSeo } from '../lib/router';
 import { fetchPublicRoomCategories } from '../lib/db';
 import { SafeImage } from '../components/SafeImage';
@@ -7,12 +15,20 @@ import { buildWhatsAppUrl, isSafeHttpUrl } from '../utils/hospitality';
 import { trackEvent } from '../lib/analytics';
 import type { Hotel, RoomCategory, SiteSettings } from '../types/hospitality';
 
+function isPlaceholderImagePath(url: string | undefined): boolean {
+  if (!url) return true;
+  return url.startsWith('/src/assets/images/');
+}
+
 export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; settings?: SiteSettings }) {
   const [activeImage, setActiveImage] = useState(0);
   const [rooms, setRooms] = useState<RoomCategory[]>([]);
+  const [lightboxItems, setLightboxItems] = useState<{ src: string; caption: string }[] | null>(null);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
 
   useEffect(() => {
     setActiveImage(0);
+    setLightboxItems(null);
     if (!hotel) return;
     const baseDomain = (import.meta.env.VITE_APP_DOMAIN as string | undefined) || window.location.origin;
     const cleanBase = baseDomain.replace(/\/$/, '');
@@ -52,6 +68,29 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
     fetchPublicRoomCategories(hotel.id).then(setRooms).catch(() => setRooms([]));
   }, [hotel]);
 
+  const stepLightbox = useCallback((delta: number) => {
+    setLightboxIndex((prev) => {
+      if (!lightboxItems || lightboxItems.length === 0) return 0;
+      return (prev + delta + lightboxItems.length) % lightboxItems.length;
+    });
+  }, [lightboxItems]);
+
+  useEffect(() => {
+    if (!lightboxItems) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxItems(null);
+      if (e.key === 'ArrowRight') stepLightbox(1);
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+    };
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [lightboxItems, stepLightbox]);
+
   if (!hotel) {
     return (
       <div className="mx-auto max-w-[1280px] px-6 py-24 lg:px-10 text-center">
@@ -76,16 +115,49 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
         ? [hotel.coverImage]
         : [];
   const mainImg = gallery[activeImage] || hotel.coverImage;
+  const hasOnlyPlaceholders =
+    gallery.length > 0 && gallery.every((src) => isPlaceholderImagePath(src));
+
   const safeMapUrl = isSafeHttpUrl(hotel.mapEmbedUrl) ? hotel.mapEmbedUrl : null;
-  const mapsSearchHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    hotel.mapQuery || hotel.location,
-  )}`;
+  const mapQuery = hotel.mapQuery || `${hotel.name}, ${hotel.location}`;
+  const embeddedMapUrl =
+    safeMapUrl ||
+    `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+  const mapsSearchHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+
   const waHref = settings?.whatsappNumber
     ? buildWhatsAppUrl(
         settings.whatsappNumber,
         `Hello C4 Hospitality, I would like to enquire about availability and rates for ${hotel.name}, ${hotel.location}.`,
       )
     : null;
+
+  const openHotelLightbox = (index: number) => {
+    setLightboxItems(
+      gallery.map((src, i) => ({
+        src,
+        caption: `${hotel.name} — Photo ${i + 1} of ${gallery.length}`,
+      })),
+    );
+    setLightboxIndex(index);
+  };
+
+  const openRoomLightbox = (room: RoomCategory, index: number) => {
+    const imgs = room.images || [];
+    if (imgs.length === 0) return;
+    setLightboxItems(
+      imgs.map((src, i) => ({
+        src,
+        caption: `${hotel.name} · ${room.name} (${i + 1}/${imgs.length})`,
+      })),
+    );
+    setLightboxIndex(index);
+  };
+
+  const stepMain = (delta: number) => {
+    if (gallery.length <= 1) return;
+    setActiveImage((prev) => (prev + delta + gallery.length) % gallery.length);
+  };
 
   return (
     <div>
@@ -116,40 +188,90 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
             </Link>
           </div>
 
-          {/* Photo gallery */}
-          <div className="mt-10 grid gap-4 lg:grid-cols-12 lg:items-stretch">
-            <div className="lg:col-span-9 aspect-[16/9] lg:aspect-auto lg:h-[520px] overflow-hidden bg-[#174D3F]">
-              <SafeImage
-                src={mainImg}
-                alt={`${hotel.name} photo ${activeImage + 1}`}
-                className="h-full w-full object-cover"
-                fallbackTitle={hotel.name}
-              />
-            </div>
-            <div className="grid grid-cols-3 gap-3 lg:col-span-3 lg:grid-cols-1 lg:grid-rows-3 lg:h-[520px]">
-              {gallery.slice(0, 3).map((img, idx) => (
+          {/* Interactive Photo Gallery */}
+          <div className="mt-10">
+            <div className="relative group aspect-[16/9] max-h-[540px] w-full overflow-hidden bg-[#123C32]">
+              <button
+                type="button"
+                onClick={() => openHotelLightbox(activeImage)}
+                aria-label={`Open ${hotel.name} photo ${activeImage + 1} in fullscreen`}
+                className="block h-full w-full cursor-zoom-in"
+              >
+                <SafeImage
+                  src={mainImg}
+                  alt={`${hotel.name} photo ${activeImage + 1}`}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.015]"
+                  fallbackTitle={hotel.name}
+                />
+              </button>
+
+              {gallery.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => stepMain(-1)}
+                    aria-label="Previous photo"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#123C32]/85 text-[#F7F4ED] border border-[#C6A66B]/40 transition-colors hover:bg-[#123C32]"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => stepMain(1)}
+                    aria-label="Next photo"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#123C32]/85 text-[#F7F4ED] border border-[#C6A66B]/40 transition-colors hover:bg-[#123C32]"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                </>
+              )}
+
+              <div className="absolute bottom-4 right-4 flex items-center gap-2">
+                <span className="rounded-md bg-[#123C32]/90 px-3 py-1.5 text-xs font-medium text-[#F7F4ED] tabular-nums border border-[#C6A66B]/30">
+                  {activeImage + 1} / {Math.max(1, gallery.length)}
+                </span>
                 <button
-                  key={`${img}-${idx}`}
                   type="button"
-                  onClick={() => setActiveImage(idx)}
-                  aria-label={`View photo ${idx + 1} of ${hotel.name}`}
-                  className={`aspect-[4/3] lg:aspect-auto lg:h-full w-full overflow-hidden bg-[#174D3F] border-2 transition-colors ${
-                    activeImage === idx ? 'border-[#C6A66B]' : 'border-transparent opacity-80 hover:opacity-100'
-                  }`}
+                  onClick={() => openHotelLightbox(activeImage)}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#123C32]/90 px-3 py-1.5 text-xs font-semibold text-[#C6A66B] border border-[#C6A66B]/40 hover:bg-[#123C32]"
                 >
-                  <SafeImage
-                    src={img}
-                    alt={`${hotel.name} thumbnail ${idx + 1}`}
-                    className="h-full w-full object-cover"
-                    fallbackTitle={hotel.name}
-                  />
+                  <Expand className="h-3.5 w-3.5" />
+                  View All Photos
                 </button>
-              ))}
+              </div>
             </div>
+
+            {gallery.length > 1 && (
+              <div className="mt-3 flex gap-2.5 overflow-x-auto pb-2">
+                {gallery.map((img, idx) => (
+                  <button
+                    key={`${img}-${idx}`}
+                    type="button"
+                    onClick={() => setActiveImage(idx)}
+                    aria-label={`Select photo ${idx + 1} of ${hotel.name}`}
+                    className={`relative h-20 w-28 shrink-0 overflow-hidden bg-[#174D3F] border-2 transition-all ${
+                      activeImage === idx
+                        ? 'border-[#C6A66B] opacity-100'
+                        : 'border-transparent opacity-70 hover:opacity-100'
+                    }`}
+                  >
+                    <SafeImage
+                      src={img}
+                      alt={`${hotel.name} thumbnail ${idx + 1}`}
+                      className="h-full w-full object-cover"
+                      fallbackTitle={hotel.name}
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-          <p className="mt-3 text-xs text-[#5A625D]">
-            Representative placeholder imagery. Official property photographs can be uploaded from the C4 Hospitality admin panel.
-          </p>
+
+          {hasOnlyPlaceholders && (
+            <p className="mt-3 text-xs text-[#5A625D]">
+              Representative imagery shown. Official property photographs can be uploaded from the C4 Hospitality admin panel.
+            </p>
+          )}
         </div>
       </section>
 
@@ -174,29 +296,48 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
                   {rooms.map((room) => (
                     <div key={room.id} className="grid gap-6 py-6 sm:grid-cols-12">
                       {room.images && room.images[0] && (
-                        <div className="sm:col-span-4 aspect-[4/3] overflow-hidden bg-[#174D3F]">
+                        <button
+                          type="button"
+                          onClick={() => openRoomLightbox(room, 0)}
+                          className="sm:col-span-4 aspect-[4/3] overflow-hidden bg-[#174D3F] relative group cursor-zoom-in text-left"
+                        >
                           <SafeImage
                             src={room.images[0]}
                             alt={room.name}
-                            className="h-full w-full object-cover"
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                             fallbackTitle={room.name}
                           />
-                        </div>
+                          {room.images.length > 1 && (
+                            <span className="absolute bottom-2 right-2 rounded bg-[#123C32]/85 px-2 py-0.5 text-[10px] font-medium text-[#F7F4ED]">
+                              +{room.images.length - 1} photos
+                            </span>
+                          )}
+                        </button>
                       )}
-                      <div className={room.images && room.images[0] ? 'sm:col-span-8' : 'sm:col-span-12'}>
-                        <h3 className="font-serif-display text-2xl text-[#174D3F]">{room.name}</h3>
-                        <p className="mt-1 text-xs text-[#5A625D] tabular-nums">
-                          Max Occupancy: {room.maxOccupancy} <span aria-hidden="true">·</span> Adults: {room.adultCapacity} <span aria-hidden="true">·</span> Children: {room.childCapacity}
-                          {room.extraBedAvailable ? ' · Extra bed available' : ''}
-                        </p>
-                        {room.description && (
-                          <p className="mt-3 text-sm leading-relaxed text-[#5A625D]">{room.description}</p>
-                        )}
-                        {room.amenities && room.amenities.length > 0 && (
-                          <p className="mt-3 text-xs text-[#202622]">
-                            Facilities: {room.amenities.join(' · ')}
+                      <div className={room.images && room.images[0] ? 'sm:col-span-8 flex flex-col justify-between' : 'sm:col-span-12'}>
+                        <div>
+                          <h3 className="font-serif-display text-2xl text-[#174D3F]">{room.name}</h3>
+                          <p className="mt-1 text-xs text-[#5A625D] tabular-nums">
+                            Max Occupancy: {room.maxOccupancy} <span aria-hidden="true">·</span> Adults: {room.adultCapacity} <span aria-hidden="true">·</span> Children: {room.childCapacity}
+                            {room.extraBedAvailable ? ' · Extra bed available' : ''}
                           </p>
-                        )}
+                          {room.description && (
+                            <p className="mt-3 text-sm leading-relaxed text-[#5A625D]">{room.description}</p>
+                          )}
+                          {room.amenities && room.amenities.length > 0 && (
+                            <p className="mt-3 text-xs text-[#202622]">
+                              Facilities: {room.amenities.join(' · ')}
+                            </p>
+                          )}
+                        </div>
+                        <div className="mt-4">
+                          <Link
+                            to={`/enquire?hotel=${encodeURIComponent(hotel.id)}&room=${encodeURIComponent(room.name)}`}
+                            className="inline-flex items-center border-b border-[#174D3F] pb-0.5 text-xs font-semibold text-[#174D3F] hover:text-[#123C32]"
+                          >
+                            Enquire for {room.name} →
+                          </Link>
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -248,34 +389,32 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
             </div>
 
             <div className="border-t border-[#E5E2D9] pt-10">
-              <h2 className="font-serif-display text-3xl text-[#174D3F]">Location</h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="font-serif-display text-3xl text-[#174D3F]">Location &amp; Map</h2>
+                <a
+                  href={mapsSearchHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 border border-[#174D3F] px-3.5 py-2 text-xs font-semibold text-[#174D3F] hover:bg-[#174D3F] hover:text-[#F7F4ED]"
+                >
+                  Open in Google Maps
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
               <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-[#5A625D]">
-                <MapPin className="h-4 w-4 text-[#174D3F]" />
+                <MapPin className="h-4 w-4 shrink-0 text-[#174D3F]" />
                 {hotel.location}
               </p>
-              {safeMapUrl ? (
+              <div className="mt-4 overflow-hidden border border-[#E5E2D9] bg-[#F7F4ED]">
                 <iframe
                   title={`Map of ${hotel.name}`}
-                  src={safeMapUrl}
-                  className="mt-4 h-72 w-full border border-[#E5E2D9]"
+                  src={embeddedMapUrl}
+                  className="h-80 w-full"
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
                 />
-              ) : (
-                <div className="mt-4 flex flex-col items-start justify-between gap-4 border border-[#E5E2D9] bg-white p-6 sm:flex-row sm:items-center">
-                  <p className="text-sm text-[#5A625D]">
-                    View the general area for {hotel.location} on Google Maps. An exact embed URL can be added in Hotel Management.
-                  </p>
-                  <a
-                    href={mapsSearchHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="border border-[#174D3F] px-4 py-2 text-xs font-semibold text-[#174D3F] hover:bg-[#174D3F] hover:text-[#F7F4ED] whitespace-nowrap"
-                  >
-                    Open in Maps
-                  </a>
-                </div>
-              )}
+              </div>
             </div>
           </div>
 
@@ -345,6 +484,82 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
           </aside>
         </div>
       </section>
+
+      {/* Fullscreen Lightbox Modal */}
+      {lightboxItems && lightboxItems[lightboxIndex] && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${hotel.name} photo viewer`}
+          className="fixed inset-0 z-[100] flex flex-col bg-[#0b1f1a]/95 text-[#F7F4ED] backdrop-blur-sm"
+        >
+          <div className="flex items-center justify-between px-5 py-4 border-b border-[#F7F4ED]/10">
+            <p className="text-xs font-medium tracking-wide text-[#C6A66B] tabular-nums">
+              {lightboxItems[lightboxIndex].caption}
+            </p>
+            <button
+              type="button"
+              onClick={() => setLightboxItems(null)}
+              aria-label="Close photo viewer"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#F7F4ED]/25 text-[#F7F4ED] hover:bg-[#174D3F]"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+
+          <div className="relative flex-1 flex items-center justify-center p-4 min-h-0">
+            {lightboxItems.length > 1 && (
+              <button
+                type="button"
+                onClick={() => stepLightbox(-1)}
+                aria-label="Previous photo"
+                className="absolute left-4 z-10 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#123C32]/90 border border-[#C6A66B]/40 text-[#F7F4ED] hover:bg-[#174D3F]"
+              >
+                <ChevronLeft className="h-6 w-6" />
+              </button>
+            )}
+            <SafeImage
+              src={lightboxItems[lightboxIndex].src}
+              alt={lightboxItems[lightboxIndex].caption}
+              className="max-h-full max-w-full object-contain"
+              fallbackTitle={hotel.name}
+            />
+            {lightboxItems.length > 1 && (
+              <button
+                type="button"
+                onClick={() => stepLightbox(1)}
+                aria-label="Next photo"
+                className="absolute right-4 z-10 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#123C32]/90 border border-[#C6A66B]/40 text-[#F7F4ED] hover:bg-[#174D3F]"
+              >
+                <ChevronRight className="h-6 w-6" />
+              </button>
+            )}
+          </div>
+
+          {lightboxItems.length > 1 && (
+            <div className="flex gap-2 overflow-x-auto px-5 py-3 border-t border-[#F7F4ED]/10 justify-start sm:justify-center">
+              {lightboxItems.map((item, idx) => (
+                <button
+                  key={`${item.src}-${idx}`}
+                  type="button"
+                  onClick={() => setLightboxIndex(idx)}
+                  aria-label={`Jump to photo ${idx + 1}`}
+                  className={`h-14 w-20 shrink-0 overflow-hidden border-2 transition-opacity ${
+                    idx === lightboxIndex ? 'border-[#C6A66B] opacity-100' : 'border-transparent opacity-55 hover:opacity-100'
+                  }`}
+                >
+                  <SafeImage
+                    src={item.src}
+                    alt={item.caption}
+                    className="h-full w-full object-cover"
+                    fallbackTitle={hotel.name}
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
