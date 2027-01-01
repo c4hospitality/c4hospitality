@@ -370,6 +370,19 @@ export async function fetchSitePageContent(): Promise<SitePageContent> {
 }
 
 // ---------- Public Form Submissions ----------
+function createClientUuid(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = Math.floor(Math.random() * 16);
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
+// Note: Public forms intentionally omit `.select()/.single()` so PostgREST does not
+// append `RETURNING`, which would fail PostgreSQL SELECT RLS policies for anonymous visitors.
 export async function submitReservationEnquiry(payload: {
   customerName: string;
   mobileNumber: string;
@@ -387,34 +400,32 @@ export async function submitReservationEnquiry(payload: {
   specialRequests?: string;
 }): Promise<{ id: string; referenceNumber: string }> {
   const client = requireSupabase();
+  const id = createClientUuid();
   const referenceNumber = generateEnquiryReference();
   const validHotelUuid = /^[0-9a-f-]{36}$/i.test(payload.hotelId) ? payload.hotelId : null;
-  const { data, error } = await client
-    .from('enquiries')
-    .insert({
-      reference_number: referenceNumber,
-      customer_name: payload.customerName.trim().slice(0, 160),
-      mobile_number: payload.mobileNumber.trim().slice(0, 40),
-      whatsapp_number: payload.whatsappNumber?.trim() || null,
-      email: payload.email.trim().slice(0, 200),
-      hotel_id: validHotelUuid,
-      hotel_name: payload.hotelName.trim().slice(0, 160),
-      check_in: payload.checkIn,
-      check_out: payload.checkOut,
-      adults: Math.max(1, Math.min(50, Math.floor(payload.adults))),
-      children: Math.max(0, Math.min(30, Math.floor(payload.children))),
-      rooms: Math.max(1, Math.min(50, Math.floor(payload.rooms))),
-      room_category: payload.roomCategory?.trim() || null,
-      meal_plan: payload.mealPlan?.trim() || null,
-      special_requests: payload.specialRequests?.trim() || null,
-      source: 'Website',
-      status: 'New',
-    })
-    .select('id, reference_number')
-    .single();
-  if (error || !data) throw new Error(error?.message || 'Unable to save enquiry.');
-  void notifyNewWebsiteLead('enquiry', String(data.id));
-  return { id: String(data.id), referenceNumber: String(data.reference_number) };
+  const { error } = await client.from('enquiries').insert({
+    id,
+    reference_number: referenceNumber,
+    customer_name: payload.customerName.trim().slice(0, 160),
+    mobile_number: payload.mobileNumber.trim().slice(0, 40),
+    whatsapp_number: payload.whatsappNumber?.trim() || null,
+    email: payload.email.trim().slice(0, 200),
+    hotel_id: validHotelUuid,
+    hotel_name: payload.hotelName.trim().slice(0, 160),
+    check_in: payload.checkIn,
+    check_out: payload.checkOut,
+    adults: Math.max(1, Math.min(50, Math.floor(payload.adults))),
+    children: Math.max(0, Math.min(30, Math.floor(payload.children))),
+    rooms: Math.max(1, Math.min(50, Math.floor(payload.rooms))),
+    room_category: payload.roomCategory?.trim() || null,
+    meal_plan: payload.mealPlan?.trim() || null,
+    special_requests: payload.specialRequests?.trim() || null,
+    source: 'Website',
+    status: 'New',
+  });
+  if (error) throw new Error(error.message || 'Unable to save enquiry.');
+  void notifyNewWebsiteLead('enquiry', id);
+  return { id, referenceNumber };
 }
 
 export async function submitPartnerEnquiry(payload: {
@@ -430,26 +441,24 @@ export async function submitPartnerEnquiry(payload: {
   message?: string;
 }): Promise<string> {
   const client = requireSupabase();
-  const { data, error } = await client
-    .from('hotel_partners')
-    .insert({
-      hotel_name: payload.propertyName.trim().slice(0, 160),
-      location: payload.location.trim().slice(0, 200),
-      contact_person: payload.ownerName.trim().slice(0, 160),
-      designation: payload.designation?.trim() || null,
-      phone: payload.phone.trim().slice(0, 40),
-      email: payload.email.trim().slice(0, 200),
-      room_count: payload.roomCount && payload.roomCount > 0 ? payload.roomCount : null,
-      current_channels: payload.currentChannels?.trim() || null,
-      services_required: payload.servicesRequired?.trim() || null,
-      message: payload.message?.trim() || null,
-      status: 'New',
-    })
-    .select('id')
-    .single();
-  if (error || !data) throw new Error(error?.message || 'Unable to submit partnership enquiry.');
-  void notifyNewWebsiteLead('partner', String(data.id));
-  return String(data.id);
+  const id = createClientUuid();
+  const { error } = await client.from('hotel_partners').insert({
+    id,
+    hotel_name: payload.propertyName.trim().slice(0, 160),
+    location: payload.location.trim().slice(0, 200),
+    contact_person: payload.ownerName.trim().slice(0, 160),
+    designation: payload.designation?.trim() || null,
+    phone: payload.phone.trim().slice(0, 40),
+    email: payload.email.trim().slice(0, 200),
+    room_count: payload.roomCount && payload.roomCount > 0 ? payload.roomCount : null,
+    current_channels: payload.currentChannels?.trim() || null,
+    services_required: payload.servicesRequired?.trim() || null,
+    message: payload.message?.trim() || null,
+    status: 'New',
+  });
+  if (error) throw new Error(error.message || 'Unable to submit partnership enquiry.');
+  void notifyNewWebsiteLead('partner', id);
+  return id;
 }
 
 export async function submitContactMessage(payload: {
@@ -460,21 +469,19 @@ export async function submitContactMessage(payload: {
   message: string;
 }): Promise<string> {
   const client = requireSupabase();
-  const { data, error } = await client
-    .from('contact_messages')
-    .insert({
-      name: payload.name.trim().slice(0, 160),
-      email: payload.email.trim().slice(0, 200),
-      phone: payload.phone?.trim() || null,
-      subject: payload.subject.trim().slice(0, 160),
-      message: payload.message.trim().slice(0, 2000),
-      status: 'New',
-    })
-    .select('id')
-    .single();
-  if (error || !data) throw new Error(error?.message || 'Unable to send contact message.');
-  void notifyNewWebsiteLead('contact', String(data.id));
-  return String(data.id);
+  const id = createClientUuid();
+  const { error } = await client.from('contact_messages').insert({
+    id,
+    name: payload.name.trim().slice(0, 160),
+    email: payload.email.trim().slice(0, 200),
+    phone: payload.phone?.trim() || null,
+    subject: payload.subject.trim().slice(0, 160),
+    message: payload.message.trim().slice(0, 2000),
+    status: 'New',
+  });
+  if (error) throw new Error(error.message || 'Unable to send contact message.');
+  void notifyNewWebsiteLead('contact', id);
+  return id;
 }
 
 export async function submitTravelAgentApplication(payload: {
@@ -488,26 +495,24 @@ export async function submitTravelAgentApplication(payload: {
   notes?: string;
 }): Promise<string> {
   const client = requireSupabase();
+  const id = createClientUuid();
   const { data: { user } } = await client.auth.getUser();
-  const { data, error } = await client
-    .from('travel_agents')
-    .insert({
-      profile_id: user?.id ?? null,
-      agency_name: payload.agencyName.trim(),
-      contact_person: payload.contactPerson.trim(),
-      phone: payload.phone.trim(),
-      email: payload.email.trim(),
-      city: payload.city?.trim() || null,
-      gst_number: payload.gstNumber?.trim() || null,
-      website: payload.website?.trim() || null,
-      notes: payload.notes?.trim() || null,
-      approval_status: 'pending',
-    })
-    .select('id')
-    .single();
-  if (error || !data) throw new Error(error?.message || 'Unable to submit agency application.');
-  void notifyNewWebsiteLead('b2b_agent', String(data.id));
-  return String(data.id);
+  const { error } = await client.from('travel_agents').insert({
+    id,
+    profile_id: user?.id ?? null,
+    agency_name: payload.agencyName.trim(),
+    contact_person: payload.contactPerson.trim(),
+    phone: payload.phone.trim(),
+    email: payload.email.trim(),
+    city: payload.city?.trim() || null,
+    gst_number: payload.gstNumber?.trim() || null,
+    website: payload.website?.trim() || null,
+    notes: payload.notes?.trim() || null,
+    approval_status: 'pending',
+  });
+  if (error) throw new Error(error.message || 'Unable to submit agency application.');
+  void notifyNewWebsiteLead('b2b_agent', id);
+  return id;
 }
 
 export async function fetchAgentAuthorizedRates(): Promise<AgentAuthorizedRate[]> {
