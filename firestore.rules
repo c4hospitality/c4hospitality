@@ -1,0 +1,527 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Helper Primitives ----------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerified() && request.auth.token.email == 'sndppradhan22@gmail.com';
+    }
+
+    function hasProfile() {
+      return isVerified() && exists(/databases/$(database)/documents/profiles/$(request.auth.uid));
+    }
+
+    function profileData() {
+      return get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || (hasProfile() && profileData().role == 'admin' && profileData().isActive == true);
+    }
+
+    function isStaffOrAdmin() {
+      return isAdmin() || (hasProfile() && profileData().role == 'staff' && profileData().isActive == true);
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptStr(data, key, maxLen) {
+      return !(key in data) || data[key] == null || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptNum(data, key, minVal, maxVal) {
+      return !(key in data) || data[key] == null || (data[key] is number && data[key] >= minVal && data[key] <= maxVal);
+    }
+
+    function isSafeStrList(listVal, maxLen) {
+      return listVal is list && listVal.size() <= maxLen && (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= 500));
+    }
+
+    // ---------- Validation Blueprints ----------
+    function isValidProfile(d) {
+      return d.keys().hasAll(['uid', 'email', 'displayName', 'role', 'isActive', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['uid', 'email', 'displayName', 'phone', 'role', 'isActive', 'createdAt', 'updatedAt'])
+        && isValidId(d.uid)
+        && isStr(d.email, 3, 200)
+        && isStr(d.displayName, 1, 120)
+        && isOptStr(d, 'phone', 40)
+        && d.role in ['admin', 'staff']
+        && d.isActive is bool
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidHotel(d) {
+      return d.keys().hasAll(['slug', 'name', 'location', 'city', 'region', 'country', 'isActive', 'displayOrder', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly([
+          'slug', 'name', 'location', 'city', 'region', 'country',
+          'shortDescription', 'description', 'coverImage', 'gallery',
+          'amenities', 'mealPlans', 'checkInTime', 'checkOutTime',
+          'contactName', 'contactPhone', 'contactEmail', 'mapQuery', 'mapEmbedUrl',
+          'isActive', 'displayOrder', 'createdAt', 'updatedAt'
+        ])
+        && isStr(d.slug, 1, 120) && d.slug.matches('^[a-z0-9\\-]+$')
+        && isStr(d.name, 1, 160)
+        && isStr(d.location, 1, 200)
+        && isStr(d.city, 1, 80)
+        && isStr(d.region, 1, 100)
+        && isStr(d.country, 1, 80)
+        && isOptStr(d, 'shortDescription', 400)
+        && isOptStr(d, 'description', 4000)
+        && isOptStr(d, 'coverImage', 500)
+        && (!('gallery' in d) || isSafeStrList(d.gallery, 20))
+        && (!('amenities' in d) || isSafeStrList(d.amenities, 40))
+        && (!('mealPlans' in d) || isSafeStrList(d.mealPlans, 10))
+        && isOptStr(d, 'checkInTime', 80)
+        && isOptStr(d, 'checkOutTime', 80)
+        && isOptStr(d, 'contactName', 120)
+        && isOptStr(d, 'contactPhone', 60)
+        && isOptStr(d, 'contactEmail', 200)
+        && isOptStr(d, 'mapQuery', 200)
+        && isOptStr(d, 'mapEmbedUrl', 600)
+        && d.isActive is bool
+        && d.displayOrder is number && d.displayOrder >= 0 && d.displayOrder <= 1000
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidRoomCategory(d) {
+      return d.keys().hasAll(['hotelId', 'name', 'totalInventory', 'maxOccupancy', 'adultCapacity', 'childCapacity', 'extraBedAvailable', 'isActive', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly([
+          'hotelId', 'name', 'description', 'totalInventory', 'maxOccupancy',
+          'adultCapacity', 'childCapacity', 'extraBedAvailable', 'images',
+          'amenities', 'isActive', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(d.hotelId)
+        && isStr(d.name, 1, 160)
+        && isOptStr(d, 'description', 2000)
+        && d.totalInventory is number && d.totalInventory >= 0 && d.totalInventory <= 500
+        && d.maxOccupancy is number && d.maxOccupancy >= 1 && d.maxOccupancy <= 20
+        && d.adultCapacity is number && d.adultCapacity >= 1 && d.adultCapacity <= 20
+        && d.childCapacity is number && d.childCapacity >= 0 && d.childCapacity <= 20
+        && d.extraBedAvailable is bool
+        && (!('images' in d) || isSafeStrList(d.images, 15))
+        && (!('amenities' in d) || isSafeStrList(d.amenities, 30))
+        && d.isActive is bool
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidRoomInventory(d) {
+      return d.keys().hasAll(['hotelId', 'roomCategoryId', 'date', 'totalRooms', 'blockedRooms', 'updatedAt'])
+        && d.keys().hasOnly(['hotelId', 'roomCategoryId', 'roomCategoryName', 'hotelName', 'date', 'totalRooms', 'blockedRooms', 'remarks', 'updatedAt'])
+        && isValidId(d.hotelId)
+        && isValidId(d.roomCategoryId)
+        && isOptStr(d, 'roomCategoryName', 160)
+        && isOptStr(d, 'hotelName', 160)
+        && isStr(d.date, 8, 20)
+        && d.totalRooms is number && d.totalRooms >= 0 && d.totalRooms <= 500
+        && d.blockedRooms is number && d.blockedRooms >= 0 && d.blockedRooms <= 500
+        && isOptStr(d, 'remarks', 500)
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidHotelRate(d) {
+      return d.keys().hasAll(['hotelId', 'roomCategoryName', 'season', 'validFrom', 'validUntil', 'weekdayRate', 'weekendRate', 'mealPlan', 'taxPercent', 'currency', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly([
+          'hotelId', 'hotelName', 'roomCategoryId', 'roomCategoryName', 'season',
+          'validFrom', 'validUntil', 'weekdayRate', 'weekendRate', 'mealPlan',
+          'extraBedRate', 'childWithBedRate', 'childWithoutBedRate',
+          'taxPercent', 'currency', 'specialConditions', 'remarks',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(d.hotelId)
+        && isOptStr(d, 'hotelName', 160)
+        && isOptStr(d, 'roomCategoryId', 128)
+        && isStr(d.roomCategoryName, 1, 160)
+        && isStr(d.season, 1, 100)
+        && isStr(d.validFrom, 8, 20)
+        && isStr(d.validUntil, 8, 20)
+        && d.weekdayRate is number && d.weekdayRate >= 0 && d.weekdayRate <= 10000000
+        && d.weekendRate is number && d.weekendRate >= 0 && d.weekendRate <= 10000000
+        && isStr(d.mealPlan, 1, 40)
+        && isOptNum(d, 'extraBedRate', 0, 1000000)
+        && isOptNum(d, 'childWithBedRate', 0, 1000000)
+        && isOptNum(d, 'childWithoutBedRate', 0, 1000000)
+        && d.taxPercent is number && d.taxPercent >= 0 && d.taxPercent <= 100
+        && isStr(d.currency, 3, 10)
+        && isOptStr(d, 'specialConditions', 1000)
+        && isOptStr(d, 'remarks', 1000)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidCustomer(d) {
+      return d.keys().hasAll(['name', 'phone', 'email', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['name', 'phone', 'whatsapp', 'email', 'address', 'remarks', 'createdAt', 'updatedAt'])
+        && isStr(d.name, 1, 160)
+        && isStr(d.phone, 5, 40)
+        && isOptStr(d, 'whatsapp', 40)
+        && isStr(d.email, 3, 200)
+        && isOptStr(d, 'address', 500)
+        && isOptStr(d, 'remarks', 1000)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidEnquiry(d) {
+      return d.keys().hasAll(['referenceNumber', 'customerName', 'mobileNumber', 'email', 'hotelId', 'hotelName', 'checkIn', 'checkOut', 'adults', 'children', 'rooms', 'status', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly([
+          'referenceNumber', 'customerName', 'mobileNumber', 'whatsappNumber', 'email',
+          'hotelId', 'hotelName', 'checkIn', 'checkOut', 'adults', 'children', 'rooms',
+          'roomCategory', 'mealPlan', 'specialRequests', 'status',
+          'assignedStaffId', 'assignedStaffName', 'followUpDate', 'remarks',
+          'convertedBookingId', 'createdAt', 'updatedAt'
+        ])
+        && isStr(d.referenceNumber, 8, 40) && d.referenceNumber.matches('^C4E-[0-9]{4}-[A-Z0-9]{4,8}$')
+        && isStr(d.customerName, 2, 160)
+        && isStr(d.mobileNumber, 6, 40)
+        && isOptStr(d, 'whatsappNumber', 40)
+        && isStr(d.email, 5, 200)
+        && isValidId(d.hotelId)
+        && isStr(d.hotelName, 1, 160)
+        && isStr(d.checkIn, 8, 20)
+        && isStr(d.checkOut, 8, 20)
+        && d.adults is number && d.adults >= 1 && d.adults <= 50
+        && d.children is number && d.children >= 0 && d.children <= 30
+        && d.rooms is number && d.rooms >= 1 && d.rooms <= 50
+        && isOptStr(d, 'roomCategory', 160)
+        && isOptStr(d, 'mealPlan', 60)
+        && isOptStr(d, 'specialRequests', 1500)
+        && d.status in ['New', 'Contacted', 'Quotation Sent', 'Follow-up Required', 'Converted', 'Lost']
+        && isOptStr(d, 'assignedStaffId', 128)
+        && isOptStr(d, 'assignedStaffName', 120)
+        && isOptStr(d, 'followUpDate', 20)
+        && isOptStr(d, 'remarks', 1500)
+        && isOptStr(d, 'convertedBookingId', 128)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidBooking(d) {
+      return d.keys().hasAll([
+          'bookingRef', 'customerName', 'customerPhone', 'hotelId', 'hotelName',
+          'checkIn', 'checkOut', 'rooms', 'adults', 'children',
+          'totalAmount', 'advanceReceived', 'balanceAmount',
+          'paymentStatus', 'bookingStatus', 'createdAt', 'updatedAt'
+        ])
+        && d.keys().hasOnly([
+          'bookingRef', 'enquiryId', 'customerId', 'customerName', 'customerPhone',
+          'customerWhatsapp', 'customerEmail', 'hotelId', 'hotelName', 'hotelLocation',
+          'checkIn', 'checkOut', 'roomCategory', 'rooms', 'adults', 'children',
+          'mealPlan', 'b2bTariff', 'totalAmount', 'advanceReceived', 'balanceAmount',
+          'paymentStatus', 'bookingStatus', 'remarks', 'createdAt', 'updatedAt'
+        ])
+        && isStr(d.bookingRef, 8, 40) && d.bookingRef.matches('^C4H-[0-9]{4}-[0-9]{4}$')
+        && isOptStr(d, 'enquiryId', 128)
+        && isOptStr(d, 'customerId', 128)
+        && isStr(d.customerName, 1, 160)
+        && isStr(d.customerPhone, 5, 40)
+        && isOptStr(d, 'customerWhatsapp', 40)
+        && isOptStr(d, 'customerEmail', 200)
+        && isValidId(d.hotelId)
+        && isStr(d.hotelName, 1, 160)
+        && isOptStr(d, 'hotelLocation', 200)
+        && isStr(d.checkIn, 8, 20)
+        && isStr(d.checkOut, 8, 20)
+        && isOptStr(d, 'roomCategory', 160)
+        && d.rooms is number && d.rooms >= 1 && d.rooms <= 100
+        && d.adults is number && d.adults >= 1 && d.adults <= 200
+        && d.children is number && d.children >= 0 && d.children <= 100
+        && isOptStr(d, 'mealPlan', 60)
+        && isOptNum(d, 'b2bTariff', 0, 100000000)
+        && d.totalAmount is number && d.totalAmount >= 0 && d.totalAmount <= 100000000
+        && d.advanceReceived is number && d.advanceReceived >= 0 && d.advanceReceived <= 100000000
+        && d.balanceAmount is number && d.balanceAmount >= -100000000 && d.balanceAmount <= 100000000
+        && d.paymentStatus in ['Unpaid', 'Partially Paid', 'Paid', 'Refunded']
+        && d.bookingStatus in ['Tentative', 'Confirmed', 'Cancelled', 'Checked In', 'Checked Out']
+        && isOptStr(d, 'remarks', 1500)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidPayment(d) {
+      return d.keys().hasAll(['bookingId', 'bookingRef', 'paymentType', 'amount', 'paymentDate', 'paymentMode', 'createdAt'])
+        && d.keys().hasOnly([
+          'bookingId', 'bookingRef', 'customerName', 'hotelName',
+          'paymentType', 'amount', 'paymentDate', 'paymentMode',
+          'transactionRef', 'remarks', 'recordedBy', 'createdAt'
+        ])
+        && isValidId(d.bookingId)
+        && isStr(d.bookingRef, 6, 40)
+        && isOptStr(d, 'customerName', 160)
+        && isOptStr(d, 'hotelName', 160)
+        && d.paymentType in ['Advance', 'Second Payment', 'Final Payment', 'Refund']
+        && d.amount is number && d.amount > 0 && d.amount <= 100000000
+        && isStr(d.paymentDate, 8, 20)
+        && d.paymentMode in ['Bank Transfer', 'UPI', 'Cash', 'Cheque', 'Card', 'Other']
+        && isOptStr(d, 'transactionRef', 120)
+        && isOptStr(d, 'remarks', 500)
+        && isOptStr(d, 'recordedBy', 160)
+        && d.createdAt is timestamp;
+    }
+
+    function isValidNote(d) {
+      return d.keys().hasAll(['authorUid', 'authorName', 'content', 'createdAt'])
+        && d.keys().hasOnly(['authorUid', 'authorName', 'content', 'createdAt'])
+        && isValidId(d.authorUid) && d.authorUid == request.auth.uid
+        && isStr(d.authorName, 1, 120)
+        && isStr(d.content, 1, 2000)
+        && d.createdAt is timestamp;
+    }
+
+    function isValidPartnerEnquiry(d) {
+      return d.keys().hasAll(['propertyName', 'location', 'ownerName', 'phone', 'email', 'status', 'createdAt'])
+        && d.keys().hasOnly(['propertyName', 'location', 'ownerName', 'phone', 'email', 'roomCount', 'message', 'status', 'createdAt'])
+        && isStr(d.propertyName, 2, 160)
+        && isStr(d.location, 2, 200)
+        && isStr(d.ownerName, 2, 160)
+        && isStr(d.phone, 6, 40)
+        && isStr(d.email, 5, 200)
+        && isOptNum(d, 'roomCount', 1, 2000)
+        && isOptStr(d, 'message', 2000)
+        && d.status in ['New', 'Reviewed', 'Contacted', 'Closed']
+        && d.createdAt is timestamp;
+    }
+
+    function isValidContactMessage(d) {
+      return d.keys().hasAll(['name', 'email', 'subject', 'message', 'status', 'createdAt'])
+        && d.keys().hasOnly(['name', 'email', 'phone', 'subject', 'message', 'status', 'createdAt'])
+        && isStr(d.name, 2, 160)
+        && isStr(d.email, 5, 200)
+        && isOptStr(d, 'phone', 40)
+        && isStr(d.subject, 2, 160)
+        && isStr(d.message, 5, 2000)
+        && d.status in ['New', 'Replied', 'Closed']
+        && d.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(d) {
+      return d.keys().hasAll(['actorUid', 'actorEmail', 'action', 'entityType', 'summary', 'createdAt'])
+        && d.keys().hasOnly(['actorUid', 'actorEmail', 'action', 'entityType', 'entityId', 'summary', 'createdAt'])
+        && isValidId(d.actorUid) && d.actorUid == request.auth.uid
+        && isStr(d.actorEmail, 3, 200)
+        && isStr(d.action, 2, 120)
+        && isStr(d.entityType, 2, 80)
+        && isOptStr(d, 'entityId', 128)
+        && isStr(d.summary, 2, 500)
+        && d.createdAt is timestamp;
+    }
+
+    // ---------- Collection Rules ----------
+
+    match /profiles/{userId} {
+      allow get: if isValidId(userId) && isVerified() && (request.auth.uid == userId || isAdmin());
+      allow list: if isStaffOrAdmin();
+      allow create: if isValidId(userId) && isAdmin() && isValidProfile(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isAdmin() && isValidProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(userId) && isAdmin() && userId != request.auth.uid;
+    }
+
+    match /hotels/{hotelId} {
+      allow get: if isValidId(hotelId) && (existing().isActive == true || isStaffOrAdmin());
+      allow list: if resource.data.isActive == true || isStaffOrAdmin();
+      allow create: if isValidId(hotelId) && isAdmin() && isValidHotel(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(hotelId) && isAdmin() && isValidHotel(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(hotelId) && isAdmin();
+    }
+
+    match /room_categories/{roomId} {
+      allow get: if isValidId(roomId) && (existing().isActive == true || isStaffOrAdmin());
+      allow list: if resource.data.isActive == true || isStaffOrAdmin();
+      allow create: if isValidId(roomId) && isAdmin() && isValidRoomCategory(incoming())
+        && exists(/databases/$(database)/documents/hotels/$(incoming().hotelId))
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(roomId) && isAdmin() && isValidRoomCategory(incoming())
+        && incoming().hotelId == existing().hotelId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(roomId) && isAdmin();
+    }
+
+    // Operational room inventory (staff/admin only)
+    match /room_inventory/{inventoryId} {
+      allow get: if isValidId(inventoryId) && isStaffOrAdmin();
+      allow list: if isStaffOrAdmin();
+      allow create, update: if isValidId(inventoryId) && isStaffOrAdmin() && isValidRoomInventory(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isValidId(inventoryId) && isAdmin();
+    }
+
+    // STRICTLY CONFIDENTIAL B2B supplier rates — NEVER publicly accessible
+    match /hotel_rates/{rateId} {
+      allow get: if isValidId(rateId) && isStaffOrAdmin();
+      allow list: if isStaffOrAdmin();
+      allow create: if isValidId(rateId) && isAdmin() && isValidHotelRate(incoming())
+        && exists(/databases/$(database)/documents/hotels/$(incoming().hotelId))
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(rateId) && isAdmin() && isValidHotelRate(incoming())
+        && incoming().hotelId == existing().hotelId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(rateId) && isAdmin();
+    }
+
+    // Private Customer CRM (PII isolated)
+    match /customers/{customerId} {
+      allow get: if isValidId(customerId) && isStaffOrAdmin();
+      allow list: if isStaffOrAdmin();
+      allow create: if isValidId(customerId) && isStaffOrAdmin() && isValidCustomer(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(customerId) && isStaffOrAdmin() && isValidCustomer(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(customerId) && isAdmin();
+    }
+
+    // Reservation Enquiries: public CREATE only (status strictly 'New'), no public reads
+    match /enquiries/{enquiryId} {
+      allow get: if isValidId(enquiryId) && isStaffOrAdmin();
+      allow list: if isStaffOrAdmin();
+      allow create: if isValidId(enquiryId)
+        && isValidEnquiry(incoming())
+        && incoming().status == 'New'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && !('assignedStaffId' in incoming())
+        && !('assignedStaffName' in incoming())
+        && !('followUpDate' in incoming())
+        && !('remarks' in incoming())
+        && !('convertedBookingId' in incoming())
+        && exists(/databases/$(database)/documents/hotels/$(incoming().hotelId));
+      allow update: if isValidId(enquiryId) && isStaffOrAdmin() && isValidEnquiry(incoming())
+        && incoming().referenceNumber == existing().referenceNumber
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isAdmin() || incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'assignedStaffId', 'assignedStaffName', 'followUpDate',
+          'remarks', 'convertedBookingId', 'updatedAt'
+        ]));
+      allow delete: if isValidId(enquiryId) && isAdmin();
+
+      match /notes/{noteId} {
+        allow get: if isValidId(enquiryId) && isValidId(noteId) && isStaffOrAdmin();
+        allow list: if isValidId(enquiryId) && isStaffOrAdmin();
+        allow create: if isValidId(enquiryId) && isValidId(noteId) && isStaffOrAdmin() && isValidNote(incoming()) && incoming().createdAt == request.time;
+        allow delete: if isValidId(enquiryId) && isValidId(noteId) && isAdmin();
+      }
+    }
+
+    // Booking CRM (staff/admin only)
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId) && isStaffOrAdmin();
+      allow list: if isStaffOrAdmin();
+      allow create: if isValidId(bookingId) && isStaffOrAdmin() && isValidBooking(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(bookingId) && isStaffOrAdmin() && isValidBooking(incoming())
+        && incoming().bookingRef == existing().bookingRef
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isAdmin() || (
+          existing().bookingStatus != 'Cancelled'
+          && existing().bookingStatus != 'Checked Out'
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'bookingStatus', 'paymentStatus', 'advanceReceived', 'balanceAmount', 'remarks', 'updatedAt'
+          ])
+        ));
+      allow delete: if isValidId(bookingId) && isAdmin();
+
+      match /notes/{noteId} {
+        allow get: if isValidId(bookingId) && isValidId(noteId) && isStaffOrAdmin();
+        allow list: if isValidId(bookingId) && isStaffOrAdmin();
+        allow create: if isValidId(bookingId) && isValidId(noteId) && isStaffOrAdmin() && isValidNote(incoming()) && incoming().createdAt == request.time;
+        allow delete: if isValidId(bookingId) && isValidId(noteId) && isAdmin();
+      }
+    }
+
+    // Manual Payments (staff/admin only)
+    match /payments/{paymentId} {
+      allow get: if isValidId(paymentId) && isStaffOrAdmin();
+      allow list: if isStaffOrAdmin();
+      allow create: if isValidId(paymentId) && isStaffOrAdmin() && isValidPayment(incoming())
+        && exists(/databases/$(database)/documents/bookings/$(incoming().bookingId))
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(paymentId) && isAdmin() && isValidPayment(incoming())
+        && incoming().bookingId == existing().bookingId
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(paymentId) && isAdmin();
+    }
+
+    // Partner With Us enquiries: public CREATE only
+    match /partner_enquiries/{partnerId} {
+      allow get: if isValidId(partnerId) && isStaffOrAdmin();
+      allow list: if isStaffOrAdmin();
+      allow create: if isValidId(partnerId) && isValidPartnerEnquiry(incoming())
+        && incoming().status == 'New'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(partnerId) && isStaffOrAdmin() && isValidPartnerEnquiry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(partnerId) && isAdmin();
+    }
+
+    // Contact Us messages: public CREATE only
+    match /contact_messages/{messageId} {
+      allow get: if isValidId(messageId) && isStaffOrAdmin();
+      allow list: if isStaffOrAdmin();
+      allow create: if isValidId(messageId) && isValidContactMessage(incoming())
+        && incoming().status == 'New'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(messageId) && isStaffOrAdmin() && isValidContactMessage(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+
+    // Editable public website content & contact settings (zero secrets or B2B rates)
+    match /website_content/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if true;
+      allow create, update: if isValidId(docId) && isAdmin() && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Append-only audit logs
+    match /audit_logs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(logId) && isStaffOrAdmin() && isValidAuditLog(incoming()) && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Startup connection test document (non-sensitive ping check)
+    match /test/connection {
+      allow get: if true;
+    }
+  }
+}

@@ -1,0 +1,93 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { PublicLayout } from './components/PublicLayout';
+import { RouterProvider, useRouter } from './lib/router';
+import { testFirestoreConnection } from './lib/firebase';
+import {
+  fetchPublicHotels,
+  fetchSitePageContent,
+  fetchSiteSettings,
+} from './lib/db';
+import {
+  DEFAULT_PAGE_CONTENT,
+  DEFAULT_SITE_SETTINGS,
+  INITIAL_HOTELS,
+} from './lib/seedData';
+import { HomePage } from './pages/HomePage';
+import { AboutPage } from './pages/AboutPage';
+import { HotelsPage } from './pages/HotelsPage';
+import { HotelDetailPage } from './pages/HotelDetailPage';
+import { ServicesPage } from './pages/ServicesPage';
+import { EnquirePage } from './pages/EnquirePage';
+import { PartnerPage } from './pages/PartnerPage';
+import { ContactPage } from './pages/ContactPage';
+import { PrivacyPage, TermsPage } from './pages/LegalPages';
+import { AdminApp } from './pages/AdminApp';
+import type { Hotel, SitePageContent, SiteSettings } from './types/hospitality';
+
+function AppRoutes() {
+  const { path } = useRouter();
+  const [hotels, setHotels] = useState<Hotel[]>(INITIAL_HOTELS);
+  const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
+  const [content, setContent] = useState<SitePageContent>(DEFAULT_PAGE_CONTENT);
+
+  const loadPublicData = useCallback(async () => {
+    const [h, s, c] = await Promise.all([
+      fetchPublicHotels(),
+      fetchSiteSettings(),
+      fetchSitePageContent(),
+    ]);
+    setHotels(h);
+    setSettings(s);
+    setContent(c);
+  }, []);
+
+  useEffect(() => {
+    testFirestoreConnection();
+    loadPublicData();
+  }, [loadPublicData]);
+
+  // Protected Admin Backend route
+  if (path === '/admin' || path.startsWith('/admin/')) {
+    return <AdminApp onPublicDataChanged={loadPublicData} />;
+  }
+
+  let pageNode: React.ReactNode;
+  if (path === '/' || path === '') {
+    pageNode = <HomePage hotels={hotels} settings={settings} content={content} />;
+  } else if (path === '/about') {
+    pageNode = <AboutPage settings={settings} content={content} />;
+  } else if (path === '/hotels') {
+    pageNode = <HotelsPage hotels={hotels} />;
+  } else if (path.startsWith('/hotels/')) {
+    const slug = decodeURIComponent(path.replace('/hotels/', '').replace(/\/$/, ''));
+    const hotel = hotels.find((h) => h.slug === slug || h.id === slug) ?? null;
+    pageNode = <HotelDetailPage hotel={hotel} />;
+  } else if (path === '/services') {
+    pageNode = <ServicesPage content={content} />;
+  } else if (path === '/enquire') {
+    pageNode = <EnquirePage hotels={hotels} settings={settings} />;
+  } else if (path === '/partner') {
+    pageNode = <PartnerPage />;
+  } else if (path === '/contact') {
+    pageNode = <ContactPage settings={settings} />;
+  } else if (path === '/privacy') {
+    pageNode = <PrivacyPage content={content} settings={settings} />;
+  } else if (path === '/terms') {
+    pageNode = <TermsPage content={content} settings={settings} />;
+  } else {
+    pageNode = <HomePage hotels={hotels} settings={settings} content={content} />;
+  }
+
+  return <PublicLayout settings={settings} hotels={hotels}>{pageNode}</PublicLayout>;
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <RouterProvider>
+        <AppRoutes />
+      </RouterProvider>
+    </ErrorBoundary>
+  );
+}

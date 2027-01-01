@@ -1,0 +1,511 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { CheckCircle2 } from 'lucide-react';
+import { Link, updateDocumentSeo, useRouter } from '../lib/router';
+import { fetchPublicRoomCategories, submitReservationEnquiry } from '../lib/db';
+import { ENQUIRY_CONFIRMATION_MESSAGE } from '../lib/seedData';
+import {
+  buildWhatsAppUrl,
+  calculateNights,
+  validateEmail,
+  validatePhone,
+} from '../utils/hospitality';
+import type { Hotel, RoomCategory, SiteSettings } from '../types/hospitality';
+
+interface EnquirePageProps {
+  hotels: Hotel[];
+  settings: SiteSettings;
+}
+
+export function EnquirePage({ hotels, settings }: EnquirePageProps) {
+  const { search } = useRouter();
+  const initialParams = useMemo(() => new URLSearchParams(search), [search]);
+
+  const initialHotelId = useMemo(() => {
+    const paramHotel = initialParams.get('hotel');
+    if (paramHotel && hotels.some((h) => h.id === paramHotel || h.slug === paramHotel)) {
+      return hotels.find((h) => h.id === paramHotel || h.slug === paramHotel)!.id;
+    }
+    return hotels[0]?.id || '';
+  }, [initialParams, hotels]);
+
+  const initialCheckIn = useMemo(() => {
+    const val = initialParams.get('checkIn') || '';
+    return /^\d{4}-\d{2}-\d{2}$/.test(val) ? val : '';
+  }, [initialParams]);
+
+  const initialCheckOut = useMemo(() => {
+    const val = initialParams.get('checkOut') || '';
+    return /^\d{4}-\d{2}-\d{2}$/.test(val) ? val : '';
+  }, [initialParams]);
+
+  const initialAdults = useMemo(() => {
+    const n = Number(initialParams.get('adults'));
+    return Number.isInteger(n) && n >= 1 && n <= 20 ? n : 2;
+  }, [initialParams]);
+
+  const initialRooms = useMemo(() => {
+    const n = Number(initialParams.get('rooms'));
+    return Number.isInteger(n) && n >= 1 && n <= 15 ? n : 1;
+  }, [initialParams]);
+
+  const [customerName, setCustomerName] = useState('');
+  const [mobileNumber, setMobileNumber] = useState('');
+  const [whatsappNumber, setWhatsappNumber] = useState('');
+  const [email, setEmail] = useState('');
+  const [hotelId, setHotelId] = useState(initialHotelId);
+  const [checkIn, setCheckIn] = useState(initialCheckIn);
+  const [checkOut, setCheckOut] = useState(initialCheckOut);
+  const [adults, setAdults] = useState(initialAdults);
+  const [children, setChildren] = useState(0);
+  const [rooms, setRooms] = useState(initialRooms);
+  const [roomCategory, setRoomCategory] = useState('');
+  const [mealPlan, setMealPlan] = useState('To Be Confirmed');
+  const [specialRequests, setSpecialRequests] = useState('');
+  const [availableRooms, setAvailableRooms] = useState<RoomCategory[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+
+  useEffect(() => {
+    updateDocumentSeo({
+      title: 'Reservation Enquiry – C4 Hospitality',
+      description:
+        'Submit a hotel reservation enquiry for Greenos Hotel, Kisa Residency, Lha Hotel, or any C4 Hospitality partner property.',
+      path: '/enquire',
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!hotelId && hotels[0]?.id) setHotelId(hotels[0].id);
+  }, [hotelId, hotels]);
+
+  useEffect(() => {
+    if (!hotelId) return;
+    fetchPublicRoomCategories(hotelId)
+      .then((list) => setAvailableRooms(list))
+      .catch(() => setAvailableRooms([]));
+  }, [hotelId]);
+
+  const selectedHotel = hotels.find((h) => h.id === hotelId);
+  const nights = calculateNights(checkIn, checkOut);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+
+    if (customerName.trim().length < 2) {
+      setError('Please enter your full name.');
+      return;
+    }
+    if (!validatePhone(mobileNumber)) {
+      setError('Please enter a valid mobile number (7–15 digits).');
+      return;
+    }
+    if (!validateEmail(email)) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+    if (!selectedHotel) {
+      setError('Please select a hotel from our portfolio.');
+      return;
+    }
+    if (!checkIn || !checkOut || nights <= 0) {
+      setError('Please select valid check-in and check-out dates (check-out must be after check-in).');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const result = await submitReservationEnquiry({
+        customerName,
+        mobileNumber,
+        whatsappNumber,
+        email,
+        hotelId: selectedHotel.id,
+        hotelName: selectedHotel.name,
+        checkIn,
+        checkOut,
+        adults,
+        children,
+        rooms,
+        roomCategory: roomCategory || undefined,
+        mealPlan: mealPlan || undefined,
+        specialRequests,
+      });
+      setSubmittedRef(result.referenceNumber);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      console.error(err);
+      setError(
+        'We could not save your enquiry right now. If this is a newly provisioned database, please ask the administrator to initialize the hotel portfolio in the admin portal.',
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (submittedRef) {
+    const waUrl = buildWhatsAppUrl(
+      settings.whatsappNumber,
+      `Hello C4 Hospitality, I submitted enquiry ${submittedRef} for ${selectedHotel?.name || 'a hotel stay'} (${checkIn} to ${checkOut}).`,
+    );
+    return (
+      <section className="mx-auto max-w-[760px] px-6 py-20 lg:py-28">
+        <div className="border border-[#E5E2D9] bg-white p-8 sm:p-12">
+          <CheckCircle2 className="h-10 w-10 text-[#173D32]" strokeWidth={1.5} />
+          <p className="mt-5 font-mono text-xs text-[#8A7548]">
+            Enquiry Reference: {submittedRef}
+          </p>
+          <h1 className="mt-2 font-serif-display text-4xl text-[#173D32]">
+            Reservation Enquiry Received
+          </h1>
+          <p className="mt-5 text-base leading-relaxed text-[#252A27]">
+            {ENQUIRY_CONFIRMATION_MESSAGE}
+          </p>
+
+          <dl className="mt-8 grid gap-4 border-y border-[#E5E2D9] py-6 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="text-xs text-[#5A625D]">Property</dt>
+              <dd className="mt-1 font-medium text-[#173D32]">{selectedHotel?.name}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-[#5A625D]">Stay Dates</dt>
+              <dd className="mt-1 font-medium tabular-nums">
+                {checkIn} to {checkOut} ({nights} {nights === 1 ? 'night' : 'nights'})
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-[#5A625D]">Guests &amp; Rooms</dt>
+              <dd className="mt-1 font-medium tabular-nums">
+                {rooms} {rooms === 1 ? 'room' : 'rooms'} · {adults} adults · {children} children
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-[#5A625D]">Status</dt>
+              <dd className="mt-1 font-medium text-[#8A7548]">Request Pending Confirmation</dd>
+            </div>
+          </dl>
+
+          <div className="mt-8 flex flex-wrap gap-4">
+            <Link
+              to="/hotels"
+              className="bg-[#173D32] px-6 py-3 text-sm font-semibold text-[#F8F7F2] hover:bg-[#102A23]"
+            >
+              Explore Our Hotels
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setSubmittedRef(null);
+                setSpecialRequests('');
+              }}
+              className="border border-[#E5E2D9] px-6 py-3 text-sm font-semibold text-[#252A27] hover:border-[#173D32]"
+            >
+              Submit Another Enquiry
+            </button>
+            {waUrl && (
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="border border-[#173D32] px-6 py-3 text-sm font-semibold text-[#173D32] hover:bg-[#173D32] hover:text-[#F8F7F2]"
+              >
+                Follow Up on WhatsApp
+              </a>
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <div>
+      <section className="bg-[#102A23] text-[#F8F7F2]">
+        <div className="mx-auto max-w-[1280px] px-6 py-16 lg:px-10">
+          <p className="text-xs font-medium tracking-[0.16em] text-[#D6BD88]">
+            Reservation Request
+          </p>
+          <h1 className="mt-3 font-serif-display text-5xl font-medium lg:text-6xl">
+            Make a Reservation Enquiry
+          </h1>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#F8F7F2]/80 sm:text-base">
+            All online submissions are reservation enquiries, not automatic bookings. Our reservation team verifies availability directly with the property and responds with the best available offer.
+          </p>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-[1280px] px-6 py-16 lg:px-10">
+        <div className="grid gap-12 lg:grid-cols-12">
+          <form onSubmit={handleSubmit} noValidate className="lg:col-span-8 space-y-8 border border-[#E5E2D9] bg-white p-6 sm:p-10">
+            {error && (
+              <div role="alert" className="border border-[#9B2C2C]/30 bg-[#FEF2F2] px-4 py-3 text-sm text-[#9B2C2C]">
+                {error}
+              </div>
+            )}
+
+            <div>
+              <h2 className="font-serif-display text-2xl text-[#173D32]">Guest Information</h2>
+              <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <label htmlFor="enq-name" className="block text-xs font-medium text-[#252A27]">
+                    Full Name *
+                  </label>
+                  <input
+                    id="enq-name"
+                    type="text"
+                    required
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    placeholder="Enter your full name"
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F8F7F2]/50 px-3.5 py-2.5 text-sm focus:border-[#173D32] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="enq-mobile" className="block text-xs font-medium text-[#252A27]">
+                    Mobile Number *
+                  </label>
+                  <input
+                    id="enq-mobile"
+                    type="tel"
+                    required
+                    value={mobileNumber}
+                    onChange={(e) => setMobileNumber(e.target.value)}
+                    placeholder="e.g. +91 98XXXXXXXX"
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F8F7F2]/50 px-3.5 py-2.5 text-sm focus:border-[#173D32] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="enq-whatsapp" className="block text-xs font-medium text-[#252A27]">
+                    WhatsApp Number
+                  </label>
+                  <input
+                    id="enq-whatsapp"
+                    type="tel"
+                    value={whatsappNumber}
+                    onChange={(e) => setWhatsappNumber(e.target.value)}
+                    placeholder="Same as mobile if applicable"
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F8F7F2]/50 px-3.5 py-2.5 text-sm focus:border-[#173D32] focus:outline-none"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="enq-email" className="block text-xs font-medium text-[#252A27]">
+                    Email Address *
+                  </label>
+                  <input
+                    id="enq-email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F8F7F2]/50 px-3.5 py-2.5 text-sm focus:border-[#173D32] focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="border-t border-[#E5E2D9] pt-8">
+              <h2 className="font-serif-display text-2xl text-[#173D32]">Stay Requirements</h2>
+              <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <label htmlFor="enq-hotel" className="block text-xs font-medium text-[#252A27]">
+                    Select Hotel *
+                  </label>
+                  <select
+                    id="enq-hotel"
+                    required
+                    value={hotelId}
+                    onChange={(e) => setHotelId(e.target.value)}
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F8F7F2]/50 px-3.5 py-2.5 text-sm focus:border-[#173D32] focus:outline-none"
+                  >
+                    {hotels.map((h) => (
+                      <option key={h.id} value={h.id}>
+                        {h.name} — {h.location}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="enq-checkin" className="block text-xs font-medium text-[#252A27]">
+                    Check-in Date *
+                  </label>
+                  <input
+                    id="enq-checkin"
+                    type="date"
+                    required
+                    value={checkIn}
+                    onChange={(e) => setCheckIn(e.target.value)}
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F8F7F2]/50 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#173D32] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="enq-checkout" className="block text-xs font-medium text-[#252A27]">
+                    Check-out Date *
+                  </label>
+                  <input
+                    id="enq-checkout"
+                    type="date"
+                    required
+                    min={checkIn || undefined}
+                    value={checkOut}
+                    onChange={(e) => setCheckOut(e.target.value)}
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F8F7F2]/50 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#173D32] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="enq-adults" className="block text-xs font-medium text-[#252A27]">
+                    Adults *
+                  </label>
+                  <input
+                    id="enq-adults"
+                    type="number"
+                    min={1}
+                    max={50}
+                    value={adults}
+                    onChange={(e) => setAdults(Number(e.target.value))}
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F8F7F2]/50 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#173D32] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="enq-children" className="block text-xs font-medium text-[#252A27]">
+                    Children
+                  </label>
+                  <input
+                    id="enq-children"
+                    type="number"
+                    min={0}
+                    max={30}
+                    value={children}
+                    onChange={(e) => setChildren(Number(e.target.value))}
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F8F7F2]/50 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#173D32] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="enq-rooms" className="block text-xs font-medium text-[#252A27]">
+                    Number of Rooms *
+                  </label>
+                  <input
+                    id="enq-rooms"
+                    type="number"
+                    min={1}
+                    max={50}
+                    value={rooms}
+                    onChange={(e) => setRooms(Number(e.target.value))}
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F8F7F2]/50 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#173D32] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="enq-meal" className="block text-xs font-medium text-[#252A27]">
+                    Preferred Meal Plan
+                  </label>
+                  <select
+                    id="enq-meal"
+                    value={mealPlan}
+                    onChange={(e) => setMealPlan(e.target.value)}
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F8F7F2]/50 px-3.5 py-2.5 text-sm focus:border-[#173D32] focus:outline-none"
+                  >
+                    <option value="To Be Confirmed">To Be Confirmed</option>
+                    <option value="EP (Room Only)">EP — Room Only</option>
+                    <option value="CP (Breakfast)">CP — Room with Breakfast</option>
+                    <option value="MAP (Breakfast & Dinner)">MAP — Breakfast &amp; Dinner</option>
+                    <option value="AP (All Meals)">AP — All Meals</option>
+                  </select>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label htmlFor="enq-room-cat" className="block text-xs font-medium text-[#252A27]">
+                    Preferred Room Category
+                  </label>
+                  {availableRooms.length > 0 ? (
+                    <select
+                      id="enq-room-cat"
+                      value={roomCategory}
+                      onChange={(e) => setRoomCategory(e.target.value)}
+                      className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F8F7F2]/50 px-3.5 py-2.5 text-sm focus:border-[#173D32] focus:outline-none"
+                    >
+                      <option value="">Share best available options</option>
+                      {availableRooms.map((r) => (
+                        <option key={r.id} value={r.name}>
+                          {r.name}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      id="enq-room-cat"
+                      type="text"
+                      value={roomCategory}
+                      onChange={(e) => setRoomCategory(e.target.value)}
+                      placeholder="Optional preference (or leave blank for available options)"
+                      className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F8F7F2]/50 px-3.5 py-2.5 text-sm focus:border-[#173D32] focus:outline-none"
+                    />
+                  )}
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label htmlFor="enq-notes" className="block text-xs font-medium text-[#252A27]">
+                    Special Requests
+                  </label>
+                  <textarea
+                    id="enq-notes"
+                    rows={4}
+                    value={specialRequests}
+                    onChange={(e) => setSpecialRequests(e.target.value)}
+                    placeholder="Share arrival times, extra bed requirements, dietary preferences, or questions."
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F8F7F2]/50 px-3.5 py-2.5 text-sm focus:border-[#173D32] focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-3 border-t border-[#E5E2D9] pt-6 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-xs text-[#5A625D]">
+                {nights > 0
+                  ? `Estimated stay length: ${nights} ${nights === 1 ? 'night' : 'nights'}`
+                  : 'Submitting sends a booking enquiry request.'}
+              </p>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="bg-[#173D32] px-8 py-3.5 text-sm font-semibold text-[#F8F7F2] transition-colors hover:bg-[#102A23] disabled:opacity-60 whitespace-nowrap"
+              >
+                {submitting ? 'Submitting Enquiry…' : 'Submit Reservation Enquiry'}
+              </button>
+            </div>
+          </form>
+
+          <aside className="lg:col-span-4 space-y-6">
+            <div className="border border-[#E5E2D9] bg-white p-7">
+              <h2 className="font-serif-display text-2xl text-[#173D32]">How Our Enquiry Process Works</h2>
+              <ol className="mt-5 space-y-4 text-sm text-[#5A625D]">
+                <li>
+                  <span className="font-mono text-xs text-[#8A7548]">01.</span> Submit your preferred property, dates, and guest count.
+                </li>
+                <li>
+                  <span className="font-mono text-xs text-[#8A7548]">02.</span> Receive a unique enquiry reference number immediately.
+                </li>
+                <li>
+                  <span className="font-mono text-xs text-[#8A7548]">03.</span> Our reservation team checks live availability and prepares your quotation.
+                </li>
+                <li>
+                  <span className="font-mono text-xs text-[#8A7548]">04.</span> Once confirmed, you receive an official C4 Hospitality booking voucher.
+                </li>
+              </ol>
+            </div>
+
+            <div className="border border-[#E5E2D9] bg-[#173D32] p-7 text-[#F8F7F2]">
+              <h3 className="font-serif-display text-2xl text-[#D6BD88]">Reservation Desk</h3>
+              <p className="mt-3 text-sm text-[#F8F7F2]/80">Phone: {settings.phone}</p>
+              <p className="mt-1.5 text-sm text-[#F8F7F2]/80">Email: {settings.email}</p>
+              <p className="mt-3 text-xs text-[#F8F7F2]/60">{settings.businessHours}</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </div>
+  );
+}

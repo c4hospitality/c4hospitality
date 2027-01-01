@@ -1,0 +1,299 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "Staff Profile",
+      "description": "Authorized C4 Hospitality admin and reservation staff account profiles.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "role": { "type": "string", "enum": ["admin", "staff"] },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "isActive", "createdAt", "updatedAt"]
+    },
+    "Hotel": {
+      "title": "Hotel Property",
+      "description": "Managed hotel listing shown on the public portfolio without confidential B2B rates.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 120, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "maxLength": 160 },
+        "location": { "type": "string", "maxLength": 200 },
+        "city": { "type": "string", "maxLength": 80 },
+        "region": { "type": "string", "maxLength": 100 },
+        "country": { "type": "string", "maxLength": 80 },
+        "shortDescription": { "type": "string", "maxLength": 400 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "coverImage": { "type": "string", "maxLength": 500 },
+        "gallery": { "type": "array" },
+        "amenities": { "type": "array" },
+        "mealPlans": { "type": "array" },
+        "checkInTime": { "type": "string", "maxLength": 80 },
+        "checkOutTime": { "type": "string", "maxLength": 80 },
+        "contactName": { "type": "string", "maxLength": 120 },
+        "contactPhone": { "type": "string", "maxLength": 60 },
+        "contactEmail": { "type": "string", "maxLength": 200 },
+        "mapQuery": { "type": "string", "maxLength": 200 },
+        "mapEmbedUrl": { "type": "string", "maxLength": 600 },
+        "isActive": { "type": "boolean" },
+        "displayOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "name", "location", "city", "region", "country", "isActive", "displayOrder", "createdAt", "updatedAt"]
+    },
+    "RoomCategory": {
+      "title": "Room Category",
+      "description": "Publicly viewable room category metadata without supplier contract pricing.",
+      "type": "object",
+      "properties": {
+        "hotelId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "totalInventory": { "type": "number" },
+        "maxOccupancy": { "type": "number" },
+        "adultCapacity": { "type": "number" },
+        "childCapacity": { "type": "number" },
+        "extraBedAvailable": { "type": "boolean" },
+        "images": { "type": "array" },
+        "amenities": { "type": "array" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hotelId", "name", "totalInventory", "maxOccupancy", "adultCapacity", "childCapacity", "extraBedAvailable", "isActive", "createdAt", "updatedAt"]
+    },
+    "RoomInventory": {
+      "title": "Room Inventory Record",
+      "description": "Operational inventory block or allocation note (staff/admin only).",
+      "type": "object",
+      "properties": {
+        "hotelId": { "type": "string", "maxLength": 128 },
+        "roomCategoryId": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 20 },
+        "totalRooms": { "type": "number" },
+        "blockedRooms": { "type": "number" },
+        "remarks": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hotelId", "roomCategoryId", "date", "totalRooms", "blockedRooms", "updatedAt"]
+    },
+    "HotelRate": {
+      "title": "Confidential B2B Hotel Rate",
+      "description": "Confidential supplier contract tariff accessible exclusively to authenticated C4 Hospitality admin and authorized staff.",
+      "type": "object",
+      "properties": {
+        "hotelId": { "type": "string", "maxLength": 128 },
+        "roomCategoryId": { "type": "string", "maxLength": 128 },
+        "roomCategoryName": { "type": "string", "maxLength": 160 },
+        "season": { "type": "string", "maxLength": 100 },
+        "validFrom": { "type": "string", "maxLength": 20 },
+        "validUntil": { "type": "string", "maxLength": 20 },
+        "weekdayRate": { "type": "number" },
+        "weekendRate": { "type": "number" },
+        "mealPlan": { "type": "string", "maxLength": 40 },
+        "extraBedRate": { "type": "number" },
+        "childWithBedRate": { "type": "number" },
+        "childWithoutBedRate": { "type": "number" },
+        "taxPercent": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "specialConditions": { "type": "string", "maxLength": 1000 },
+        "remarks": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hotelId", "roomCategoryName", "season", "validFrom", "validUntil", "weekdayRate", "weekendRate", "mealPlan", "taxPercent", "currency", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer Record",
+      "description": "Private customer CRM record (PII protected for staff/admin only).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 200 },
+        "address": { "type": "string", "maxLength": 500 },
+        "remarks": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone", "email", "createdAt", "updatedAt"]
+    },
+    "Enquiry": {
+      "title": "Reservation Enquiry",
+      "description": "Public booking request submitted by guests. Never auto-confirmed.",
+      "type": "object",
+      "properties": {
+        "referenceNumber": { "type": "string", "maxLength": 40, "pattern": "^C4E-[0-9]{4}-[A-Z0-9]{4,8}$" },
+        "customerName": { "type": "string", "maxLength": 160 },
+        "mobileNumber": { "type": "string", "maxLength": 40 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 200 },
+        "hotelId": { "type": "string", "maxLength": 128 },
+        "hotelName": { "type": "string", "maxLength": 160 },
+        "checkIn": { "type": "string", "maxLength": 20 },
+        "checkOut": { "type": "string", "maxLength": 20 },
+        "adults": { "type": "number" },
+        "children": { "type": "number" },
+        "rooms": { "type": "number" },
+        "roomCategory": { "type": "string", "maxLength": 160 },
+        "mealPlan": { "type": "string", "maxLength": 60 },
+        "specialRequests": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["New", "Contacted", "Quotation Sent", "Follow-up Required", "Converted", "Lost"] },
+        "assignedStaffId": { "type": "string", "maxLength": 128 },
+        "assignedStaffName": { "type": "string", "maxLength": 120 },
+        "followUpDate": { "type": "string", "maxLength": 20 },
+        "remarks": { "type": "string", "maxLength": 1500 },
+        "convertedBookingId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referenceNumber", "customerName", "mobileNumber", "email", "hotelId", "hotelName", "checkIn", "checkOut", "adults", "children", "rooms", "status", "createdAt", "updatedAt"]
+    },
+    "Booking": {
+      "title": "Booking Reservation",
+      "description": "Managed reservation created by C4 Hospitality staff or converted from an enquiry.",
+      "type": "object",
+      "properties": {
+        "bookingRef": { "type": "string", "maxLength": 40, "pattern": "^C4H-[0-9]{4}-[0-9]{4}$" },
+        "enquiryId": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 160 },
+        "customerPhone": { "type": "string", "maxLength": 40 },
+        "customerWhatsapp": { "type": "string", "maxLength": 40 },
+        "customerEmail": { "type": "string", "maxLength": 200 },
+        "hotelId": { "type": "string", "maxLength": 128 },
+        "hotelName": { "type": "string", "maxLength": 160 },
+        "hotelLocation": { "type": "string", "maxLength": 200 },
+        "checkIn": { "type": "string", "maxLength": 20 },
+        "checkOut": { "type": "string", "maxLength": 20 },
+        "roomCategory": { "type": "string", "maxLength": 160 },
+        "rooms": { "type": "number" },
+        "adults": { "type": "number" },
+        "children": { "type": "number" },
+        "mealPlan": { "type": "string", "maxLength": 60 },
+        "b2bTariff": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "advanceReceived": { "type": "number" },
+        "balanceAmount": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["Unpaid", "Partially Paid", "Paid", "Refunded"] },
+        "bookingStatus": { "type": "string", "enum": ["Tentative", "Confirmed", "Cancelled", "Checked In", "Checked Out"] },
+        "remarks": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookingRef", "customerName", "customerPhone", "hotelId", "hotelName", "checkIn", "checkOut", "rooms", "adults", "children", "totalAmount", "advanceReceived", "balanceAmount", "paymentStatus", "bookingStatus", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment Record",
+      "description": "Manual payment entry linked to a booking.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "maxLength": 128 },
+        "bookingRef": { "type": "string", "maxLength": 40 },
+        "customerName": { "type": "string", "maxLength": 160 },
+        "hotelName": { "type": "string", "maxLength": 160 },
+        "paymentType": { "type": "string", "enum": ["Advance", "Second Payment", "Final Payment", "Refund"] },
+        "amount": { "type": "number" },
+        "paymentDate": { "type": "string", "maxLength": 20 },
+        "paymentMode": { "type": "string", "enum": ["Bank Transfer", "UPI", "Cash", "Cheque", "Card", "Other"] },
+        "transactionRef": { "type": "string", "maxLength": 120 },
+        "remarks": { "type": "string", "maxLength": 500 },
+        "recordedBy": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookingId", "bookingRef", "paymentType", "amount", "paymentDate", "paymentMode", "createdAt"]
+    },
+    "Note": {
+      "title": "Internal Note",
+      "description": "Internal timestamped staff note on an enquiry or booking.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "content": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorName", "content", "createdAt"]
+    },
+    "PartnerEnquiry": {
+      "title": "Hotel Partner Enquiry",
+      "description": "Inbound partnership request from hotel owners or operators.",
+      "type": "object",
+      "properties": {
+        "propertyName": { "type": "string", "maxLength": 160 },
+        "location": { "type": "string", "maxLength": 200 },
+        "ownerName": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 200 },
+        "roomCount": { "type": "number" },
+        "message": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["New", "Reviewed", "Contacted", "Closed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["propertyName", "location", "ownerName", "phone", "email", "status", "createdAt"]
+    },
+    "ContactMessage": {
+      "title": "Contact Message",
+      "description": "General inbound contact form message.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 160 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "subject": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["New", "Replied", "Closed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "status", "createdAt"]
+    },
+    "WebsiteContent": {
+      "title": "Website Content Document",
+      "description": "Editable public site content and contact settings.",
+      "type": "object",
+      "properties": {
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "AuditLog": {
+      "title": "Audit Log",
+      "description": "Immutable operational audit trail for admin and staff actions.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "action": { "type": "string", "maxLength": 120 },
+        "entityType": { "type": "string", "maxLength": 80 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "entityType", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{userId}": { "schema": { "$ref": "#/entities/Profile" }, "description": "Staff and admin profiles" },
+    "/hotels/{hotelId}": { "schema": { "$ref": "#/entities/Hotel" }, "description": "Managed hotel portfolio" },
+    "/room_categories/{roomId}": { "schema": { "$ref": "#/entities/RoomCategory" }, "description": "Hotel room categories (public metadata)" },
+    "/room_inventory/{inventoryId}": { "schema": { "$ref": "#/entities/RoomInventory" }, "description": "Room inventory blocks (staff/admin only)" },
+    "/hotel_rates/{rateId}": { "schema": { "$ref": "#/entities/HotelRate" }, "description": "Confidential B2B hotel rates (staff/admin only)" },
+    "/customers/{customerId}": { "schema": { "$ref": "#/entities/Customer" }, "description": "Customer database (staff/admin only)" },
+    "/enquiries/{enquiryId}": { "schema": { "$ref": "#/entities/Enquiry" }, "description": "Public reservation enquiries" },
+    "/enquiries/{enquiryId}/notes/{noteId}": { "schema": { "$ref": "#/entities/Note" }, "description": "Internal enquiry notes" },
+    "/bookings/{bookingId}": { "schema": { "$ref": "#/entities/Booking" }, "description": "Bookings CRM" },
+    "/bookings/{bookingId}/notes/{noteId}": { "schema": { "$ref": "#/entities/Note" }, "description": "Internal booking notes" },
+    "/payments/{paymentId}": { "schema": { "$ref": "#/entities/Payment" }, "description": "Manual payment records" },
+    "/partner_enquiries/{partnerId}": { "schema": { "$ref": "#/entities/PartnerEnquiry" }, "description": "Hotel owner partnership requests" },
+    "/contact_messages/{messageId}": { "schema": { "$ref": "#/entities/ContactMessage" }, "description": "Contact form messages" },
+    "/website_content/{docId}": { "schema": { "$ref": "#/entities/WebsiteContent" }, "description": "Editable website copy & contact settings" },
+    "/audit_logs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Append-only admin audit logs" }
+  }
+}

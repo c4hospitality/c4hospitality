@@ -1,0 +1,6 @@
+{
+  "name": "C4 Hospitality",
+  "description": "Hotel sales, marketing, representation, and reservation management platform serving Sikkim, Darjeeling, and Northeast India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
