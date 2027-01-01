@@ -31,7 +31,7 @@ Because routes like `/hotels/greenos-hotel`, `/b2b`, and `/admin` are handled cl
 ### Vercel
 A `vercel.json` configuration file is included with Vite build settings, SPA routing rewrites, security headers, and long-term asset caching.
 1. Ensure `package-lock.json` is committed to Git so Vercel performs deterministic installs.
-2. In Vercel **Project Settings → General**, keep Node.js on **22.x** (or >= `20.19.0` per `package.json` `engines`).
+2. In Vercel **Project Settings → General**, keep Node.js on **22.x** (requires `>=22.12.0` per `package.json` `engines` and `.nvmrc` for Vite 8 and `@supabase/supabase-js`).
 3. In **Project Settings → Environment Variables**, add:
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_ANON_KEY`
