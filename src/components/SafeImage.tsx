@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Mountain } from 'lucide-react';
 import { isSafeHttpUrl } from '../utils/hospitality';
+import { useImageLightbox } from './ImageLightbox';
 
 interface SafeImageProps {
   src?: string;
@@ -9,6 +10,7 @@ interface SafeImageProps {
   fallbackTitle?: string;
   loading?: 'eager' | 'lazy';
   fetchPriority?: 'high' | 'low' | 'auto';
+  expandable?: boolean;
 }
 
 export function SafeImage({
@@ -18,9 +20,12 @@ export function SafeImage({
   fallbackTitle,
   loading = 'lazy',
   fetchPriority = 'auto',
+  expandable = true,
 }: SafeImageProps) {
   const [failed, setFailed] = useState(false);
+  const lightbox = useImageLightbox();
   const validSrc = isSafeHttpUrl(src) ? src : undefined;
+  const canExpand = Boolean(expandable && lightbox && validSrc && !failed);
 
   if (!validSrc || failed) {
     return (
@@ -39,6 +44,13 @@ export function SafeImage({
     );
   }
 
+  const handleClick = (event: React.MouseEvent<HTMLImageElement>) => {
+    if (!canExpand || !lightbox || !validSrc) return;
+    event.preventDefault();
+    event.stopPropagation();
+    lightbox.openLightbox({ src: validSrc, alt });
+  };
+
   return (
     <img
       src={validSrc}
@@ -47,7 +59,9 @@ export function SafeImage({
       fetchPriority={fetchPriority}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      className={className}
+      onClick={canExpand ? handleClick : undefined}
+      title={canExpand ? 'Click to enlarge' : undefined}
+      className={`${className}${canExpand ? ' cursor-zoom-in' : ''}`}
     />
   );
 }

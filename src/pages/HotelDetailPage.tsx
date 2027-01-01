@@ -202,6 +202,7 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
                   alt={`${hotel.name} photo ${activeImage + 1}`}
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.015]"
                   fallbackTitle={hotel.name}
+                  expandable={false}
                 />
               </button>
 
@@ -260,6 +261,7 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
                       alt={`${hotel.name} thumbnail ${idx + 1}`}
                       className="h-full w-full object-cover"
                       fallbackTitle={hotel.name}
+                      expandable={false}
                     />
                   </button>
                 ))}
@@ -306,6 +308,7 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
                             alt={room.name}
                             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                             fallbackTitle={room.name}
+                            expandable={false}
                           />
                           {room.images.length > 1 && (
                             <span className="absolute bottom-2 right-2 rounded bg-[#123C32]/85 px-2 py-0.5 text-[10px] font-medium text-[#F7F4ED]">
@@ -523,6 +526,7 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
               alt={lightboxItems[lightboxIndex].caption}
               className="max-h-full max-w-full object-contain"
               fallbackTitle={hotel.name}
+              expandable={false}
             />
             {lightboxItems.length > 1 && (
               <button
@@ -553,6 +557,7 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
                     alt={item.caption}
                     className="h-full w-full object-cover"
                     fallbackTitle={hotel.name}
+                    expandable={false}
                   />
                 </button>
               ))}

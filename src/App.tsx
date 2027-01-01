@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { ImageLightboxProvider } from './components/ImageLightbox';
 import { PublicLayout } from './components/PublicLayout';
 import { RouterProvider, useRouter } from './lib/router';
 import {
@@ -131,9 +132,11 @@ function AppRoutes() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <RouterProvider>
-        <AppRoutes />
-      </RouterProvider>
+      <ImageLightboxProvider>
+        <RouterProvider>
+          <AppRoutes />
+        </RouterProvider>
+      </ImageLightboxProvider>
     </ErrorBoundary>
   );
 }
