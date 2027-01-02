@@ -257,9 +257,9 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
 
   return (
     <div>
-      <section className="bg-[#123C32] text-[#F7F4ED]">
+      <section className="bg-[#101D3A] text-[#F7F4ED]">
         <div className="mx-auto max-w-[1360px] px-6 py-20 lg:px-10">
-          <p className="text-xs font-semibold tracking-[0.16em] text-[#C6A66B]">
+          <p className="text-xs font-semibold tracking-[0.16em] text-[#D4B569]">
             Trade Partnerships · B2B Distribution
           </p>
           <h1 className="mt-3 font-serif-display text-5xl font-medium lg:text-6xl">
@@ -273,8 +273,8 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
 
       <section className="mx-auto max-w-[1360px] px-6 py-16 lg:px-10">
         {!isSupabaseConfigured && (
-          <div className="mb-10 border border-[#C6A66B]/50 bg-white p-6 text-sm text-[#202622]">
-            <p className="font-semibold text-[#123C32]">Backend connection pending</p>
+          <div className="mb-10 border border-[#D4B569]/50 bg-white p-6 text-sm text-[#202622]">
+            <p className="font-semibold text-[#101D3A]">Backend connection pending</p>
             <p className="mt-1 text-xs leading-relaxed text-[#575F59]">
               Add <code className="font-mono">VITE_SUPABASE_URL</code> and{' '}
               <code className="font-mono">VITE_SUPABASE_ANON_KEY</code> in your hosting environment variables (then rebuild and redeploy) and run the SQL migrations in{' '}
@@ -295,7 +295,7 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
                 <>
                   {' '}
                   For immediate trade queries, please use our{' '}
-                  <Link to="/contact" className="font-medium text-[#123C32] underline">
+                  <Link to="/contact" className="font-medium text-[#101D3A] underline">
                     Contact page
                   </Link>
                   .
@@ -310,19 +310,19 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
             <div className="flex flex-wrap items-center justify-between gap-4 border border-[#E3DDD0] bg-white p-6">
               <div>
                 <p className="text-xs text-[#575F59]">Signed in to B2B Portal</p>
-                <p className="font-serif-display text-2xl text-[#123C32]">{user.email}</p>
+                <p className="font-serif-display text-2xl text-[#101D3A]">{user.email}</p>
               </div>
               <div className="flex items-center gap-3">
                 <Link
                   to="/enquire"
-                  className="bg-[#123C32] px-5 py-2.5 text-xs font-semibold text-[#F7F4ED] hover:bg-[#174D3F]"
+                  className="bg-[#101D3A] px-5 py-2.5 text-xs font-semibold text-[#F7F4ED] hover:bg-[#182B52]"
                 >
                   Submit Reservation Request
                 </Link>
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="inline-flex items-center gap-1.5 border border-[#E3DDD0] px-4 py-2.5 text-xs font-semibold text-[#123C32] hover:border-[#123C32]"
+                  className="inline-flex items-center gap-1.5 border border-[#E3DDD0] px-4 py-2.5 text-xs font-semibold text-[#101D3A] hover:border-[#101D3A]"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   Sign Out
@@ -333,7 +333,7 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
             <div className="border border-[#E3DDD0] bg-white p-6">
               <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E3DDD0] pb-4">
                 <div>
-                  <h2 className="font-serif-display text-3xl text-[#123C32]">
+                  <h2 className="font-serif-display text-3xl text-[#101D3A]">
                     Authorized Partner Rates
                   </h2>
                   <p className="mt-1 text-xs text-[#575F59]">
@@ -348,7 +348,7 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
                       value={rateSearch}
                       onChange={(e) => setRateSearch(e.target.value)}
                       placeholder="Filter room, season, meal…"
-                      className="w-48 border border-[#D9D3C4] bg-[#F7F4ED]/60 py-2 pl-8 pr-3 text-xs text-[#202622] focus:border-[#123C32] focus:outline-none"
+                      className="w-48 border border-[#D9D3C4] bg-[#F7F4ED]/60 py-2 pl-8 pr-3 text-xs text-[#202622] focus:border-[#101D3A] focus:outline-none"
                     />
                   </div>
                   <select
@@ -369,7 +369,7 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
                         type="button"
                         disabled={exporting}
                         onClick={handleExportAuthorizedExcel}
-                        className="inline-flex items-center gap-1.5 border border-[#E3DDD0] px-3 py-2 text-xs font-semibold text-[#123C32] hover:border-[#123C32] disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 border border-[#E3DDD0] px-3 py-2 text-xs font-semibold text-[#101D3A] hover:border-[#101D3A] disabled:opacity-60"
                       >
                         <FileSpreadsheet className="h-3.5 w-3.5" />
                         Excel
@@ -378,7 +378,7 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
                         type="button"
                         disabled={exporting}
                         onClick={handleExportAuthorizedPdf}
-                        className="inline-flex items-center gap-1.5 bg-[#123C32] px-3 py-2 text-xs font-semibold text-[#F7F4ED] hover:bg-[#174D3F] disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 bg-[#101D3A] px-3 py-2 text-xs font-semibold text-[#F7F4ED] hover:bg-[#182B52] disabled:opacity-60"
                       >
                         <FileDown className="h-3.5 w-3.5" />
                         Rate Sheet PDF
@@ -389,7 +389,7 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
               </div>
 
               {exportNotice && (
-                <div role="alert" className="mt-4 border border-[#C6A66B]/60 bg-[#F7F4ED] px-4 py-2.5 text-xs text-[#123C32]">
+                <div role="alert" className="mt-4 border border-[#D4B569]/60 bg-[#F7F4ED] px-4 py-2.5 text-xs text-[#101D3A]">
                   {exportNotice}
                 </div>
               )}
@@ -411,7 +411,7 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
                   ) : (
                     <>
                       Please submit a request via our{' '}
-                      <Link to="/enquire" className="font-medium text-[#123C32] underline">
+                      <Link to="/enquire" className="font-medium text-[#101D3A] underline">
                         Reservation Enquiry page
                       </Link>{' '}
                       for a custom quotation.
@@ -437,7 +437,7 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
                     <tbody className="divide-y divide-[#E3DDD0]">
                       {visibleRates.map((r) => (
                         <tr key={r.id}>
-                          <td className="py-3 pr-4 font-medium text-[#123C32]">{r.hotelName}</td>
+                          <td className="py-3 pr-4 font-medium text-[#101D3A]">{r.hotelName}</td>
                           <td className="py-3 pr-4">{r.roomCategoryName}</td>
                           <td className="py-3 pr-4 text-[#575F59]">
                             {r.season} · {r.validFrom} to {r.validUntil}
@@ -456,7 +456,7 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
                           <td className="py-3 text-right whitespace-nowrap">
                             <Link
                               to={`/enquire?hotel=${encodeURIComponent(r.hotelId)}&room=${encodeURIComponent(r.roomCategoryName)}`}
-                              className="inline-flex items-center gap-1 font-semibold text-[#123C32] hover:text-[#174D3F] hover:underline"
+                              className="inline-flex items-center gap-1 font-semibold text-[#101D3A] hover:text-[#182B52] hover:underline"
                             >
                               Enquire
                               <ArrowRight className="h-3 w-3" />
@@ -472,7 +472,7 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
 
             <div className="grid gap-8 lg:grid-cols-2">
               <div className="border border-[#E3DDD0] bg-white p-6">
-                <h2 className="font-serif-display text-2xl text-[#123C32]">My Agency Bookings</h2>
+                <h2 className="font-serif-display text-2xl text-[#101D3A]">My Agency Bookings</h2>
                 {agentBookings.length === 0 ? (
                   <p className="mt-4 text-xs text-[#575F59]">No confirmed bookings are currently linked to your agency profile.</p>
                 ) : (
@@ -490,7 +490,7 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
                       <tbody className="divide-y divide-[#E3DDD0]">
                         {agentBookings.map((b) => (
                           <tr key={b.id}>
-                            <td className="py-2.5 pr-3 font-mono text-[#123C32]">{b.bookingRef}</td>
+                            <td className="py-2.5 pr-3 font-mono text-[#101D3A]">{b.bookingRef}</td>
                             <td className="py-2.5 pr-3">
                               {b.customerName}
                               <span className="block text-[11px] text-[#575F59]">{b.hotelName}</span>
@@ -501,7 +501,7 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
                               <button
                                 type="button"
                                 onClick={() => void handleDownloadVoucher(b)}
-                                className="inline-flex items-center gap-1 font-semibold text-[#123C32] hover:underline"
+                                className="inline-flex items-center gap-1 font-semibold text-[#101D3A] hover:underline"
                               >
                                 <FileDown className="h-3.5 w-3.5" />
                                 PDF
@@ -516,7 +516,7 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
               </div>
 
               <div className="border border-[#E3DDD0] bg-white p-6">
-                <h2 className="font-serif-display text-2xl text-[#123C32]">My Agency Enquiries</h2>
+                <h2 className="font-serif-display text-2xl text-[#101D3A]">My Agency Enquiries</h2>
                 {agentEnquiries.length === 0 ? (
                   <p className="mt-4 text-xs text-[#575F59]">No reservation enquiries are linked to your agency profile yet.</p>
                 ) : (
@@ -533,7 +533,7 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
                       <tbody className="divide-y divide-[#E3DDD0]">
                         {agentEnquiries.map((e) => (
                           <tr key={e.id}>
-                            <td className="py-2.5 pr-3 font-mono text-[#123C32]">{e.referenceNumber}</td>
+                            <td className="py-2.5 pr-3 font-mono text-[#101D3A]">{e.referenceNumber}</td>
                             <td className="py-2.5 pr-3">
                               {e.customerName}
                               <span className="block text-[11px] text-[#575F59]">{e.hotelName}</span>
@@ -553,15 +553,15 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
           <div className="grid gap-10 lg:grid-cols-12">
             {/* Existing Agent Login */}
             <div className="lg:col-span-5">
-              <div className="border border-[#E3DDD0] bg-[#123C32] p-8 text-[#F7F4ED]">
-                <Lock className="h-6 w-6 text-[#C6A66B]" strokeWidth={1.5} />
+              <div className="border border-[#E3DDD0] bg-[#101D3A] p-8 text-[#F7F4ED]">
+                <Lock className="h-6 w-6 text-[#D4B569]" strokeWidth={1.5} />
                 <h2 className="mt-4 font-serif-display text-3xl">Partner Sign In</h2>
                 <p className="mt-2 text-xs leading-relaxed text-[#F7F4ED]/75">
                   Sign in with your approved travel agency credentials to access authorized B2B partner tariffs.
                 </p>
 
                 {authError && (
-                  <div role="alert" className="mt-4 border border-[#C6A66B]/50 bg-[#174D3F] px-3.5 py-2.5 text-xs text-[#C6A66B]">
+                  <div role="alert" className="mt-4 border border-[#D4B569]/50 bg-[#182B52] px-3.5 py-2.5 text-xs text-[#D4B569]">
                     {authError}
                   </div>
                 )}
@@ -577,7 +577,7 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="mt-1.5 w-full border border-[#F7F4ED]/25 bg-[#174D3F] px-3.5 py-2.5 text-sm text-[#F7F4ED] focus:border-[#C6A66B] focus:outline-none"
+                      className="mt-1.5 w-full border border-[#F7F4ED]/25 bg-[#182B52] px-3.5 py-2.5 text-sm text-[#F7F4ED] focus:border-[#D4B569] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -590,13 +590,13 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="mt-1.5 w-full border border-[#F7F4ED]/25 bg-[#174D3F] px-3.5 py-2.5 text-sm text-[#F7F4ED] focus:border-[#C6A66B] focus:outline-none"
+                      className="mt-1.5 w-full border border-[#F7F4ED]/25 bg-[#182B52] px-3.5 py-2.5 text-sm text-[#F7F4ED] focus:border-[#D4B569] focus:outline-none"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={signingIn || !isSupabaseConfigured}
-                    className="w-full bg-[#C6A66B] px-5 py-3 text-sm font-semibold text-[#123C32] hover:bg-[#d4b880] disabled:opacity-60"
+                    className="w-full bg-[#D4B569] px-5 py-3 text-sm font-semibold text-[#101D3A] hover:bg-[#e0c67e] disabled:opacity-60"
                   >
                     {signingIn ? 'Signing in…' : 'Sign In'}
                   </button>
@@ -608,8 +608,8 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
             <div className="lg:col-span-7">
               {appSubmitted ? (
                 <div className="border border-[#E3DDD0] bg-white p-10">
-                  <CheckCircle2 className="h-9 w-9 text-[#123C32]" strokeWidth={1.5} />
-                  <h2 className="mt-4 font-serif-display text-3xl text-[#123C32]">
+                  <CheckCircle2 className="h-9 w-9 text-[#101D3A]" strokeWidth={1.5} />
+                  <h2 className="mt-4 font-serif-display text-3xl text-[#101D3A]">
                     Agency Application Received
                   </h2>
                   <p className="mt-3 text-sm leading-relaxed text-[#575F59]">
@@ -623,9 +623,9 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
                   className="space-y-5 border border-[#E3DDD0] bg-white p-8"
                 >
                   <div className="flex items-start gap-3 border-b border-[#E3DDD0] pb-4">
-                    <Briefcase className="mt-1 h-5 w-5 shrink-0 text-[#123C32]" strokeWidth={1.5} />
+                    <Briefcase className="mt-1 h-5 w-5 shrink-0 text-[#101D3A]" strokeWidth={1.5} />
                     <div>
-                      <h2 className="font-serif-display text-3xl text-[#123C32]">
+                      <h2 className="font-serif-display text-3xl text-[#101D3A]">
                         Apply for Travel Agent Access
                       </h2>
                       <p className="mt-1 text-xs text-[#575F59]">
@@ -733,7 +733,7 @@ export function B2BPortalPage({ hotels, settings }: B2BPortalPageProps) {
                   <button
                     type="submit"
                     disabled={appSubmitting || !isSupabaseConfigured}
-                    className="bg-[#123C32] px-7 py-3 text-sm font-semibold text-[#F7F4ED] hover:bg-[#174D3F] disabled:opacity-60"
+                    className="bg-[#101D3A] px-7 py-3 text-sm font-semibold text-[#F7F4ED] hover:bg-[#182B52] disabled:opacity-60"
                   >
                     {appSubmitting ? 'Submitting Application…' : 'Submit B2B Application'}
                   </button>

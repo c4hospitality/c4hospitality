@@ -17,6 +17,7 @@ import {
   fetchProfiles,
   fetchQuotations,
   fetchRoomInventory,
+  fetchAdminSiteSettings,
   fetchSitePageContent,
   fetchSiteSettings,
   fetchTravelAgents,
@@ -197,7 +198,7 @@ export function AdminApp({ onPublicDataChanged }: { onPublicDataChanged: () => v
           fetchPartnerEnquiries(),
           fetchContactMessages(),
           fetchNotifications(),
-          fetchSiteSettings(),
+          isAdmin ? fetchAdminSiteSettings() : fetchSiteSettings(),
           fetchSitePageContent(),
         ]);
       setHotels(h);
@@ -286,12 +287,12 @@ export function AdminApp({ onPublicDataChanged }: { onPublicDataChanged: () => v
 
   if (!isSupabaseConfigured) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#123C32] px-6 text-[#F7F4ED]">
-        <div className="w-full max-w-xl border border-[#C6A66B]/35 bg-[#174D3F] p-8 sm:p-10">
+      <div className="min-h-screen flex items-center justify-center bg-[#101D3A] px-6 text-[#F7F4ED]">
+        <div className="w-full max-w-xl border border-[#D4B569]/35 bg-[#182B52] p-8 sm:p-10">
           <img
             src={BRAND_IMAGES.logo}
             alt="C4 Hospitality logo"
-            className="h-20 w-auto rounded-[2px] border border-[#C6A66B]/40 object-cover"
+            className="h-28 w-28 object-contain drop-shadow-[0_6px_22px_rgba(212,181,105,0.28)]"
           />
           <h1 className="mt-5 font-serif-display text-4xl text-[#F7F4ED]">
             Connect Supabase to Activate Admin ERP
@@ -300,17 +301,17 @@ export function AdminApp({ onPublicDataChanged }: { onPublicDataChanged: () => v
             This application uses Supabase PostgreSQL, Authentication, Storage, and Row Level Security. Configure your environment variables and run the SQL migrations before signing in.
           </p>
           <ol className="mt-6 space-y-2 border-t border-[#F7F4ED]/15 pt-5 text-xs leading-relaxed text-[#F7F4ED]/85">
-            <li>1. Add <code className="font-mono text-[#C6A66B]">VITE_SUPABASE_URL</code> and <code className="font-mono text-[#C6A66B]">VITE_SUPABASE_ANON_KEY</code> to your environment.</li>
-            <li>2. Run the SQL migration files in <code className="font-mono text-[#C6A66B]">supabase/migrations/</code> in order (01 through 05).</li>
-            <li>3. Create your admin user in Supabase Auth and assign <code className="font-mono text-[#C6A66B]">super_admin</code> in <code className="font-mono text-[#C6A66B]">public.profiles</code>.</li>
+            <li>1. Add <code className="font-mono text-[#D4B569]">VITE_SUPABASE_URL</code> and <code className="font-mono text-[#D4B569]">VITE_SUPABASE_ANON_KEY</code> to your environment.</li>
+            <li>2. Run the SQL migration files in <code className="font-mono text-[#D4B569]">supabase/migrations/</code> in order (01 through 05).</li>
+            <li>3. Create your admin user in Supabase Auth and assign <code className="font-mono text-[#D4B569]">super_admin</code> in <code className="font-mono text-[#D4B569]">public.profiles</code>.</li>
           </ol>
-          <p className="mt-5 text-xs text-[#C6A66B]">
+          <p className="mt-5 text-xs text-[#D4B569]">
             See SUPABASE_SETUP.md in the project root for full setup instructions.
           </p>
           <div className="mt-7">
             <Link
               to="/"
-              className="inline-flex items-center bg-[#C6A66B] px-5 py-2.5 text-xs font-semibold text-[#123C32] hover:bg-[#d5b982]"
+              className="inline-flex items-center bg-[#D4B569] px-5 py-2.5 text-xs font-semibold text-[#101D3A] hover:bg-[#d5b982]"
             >
               Return to Public Website
             </Link>
@@ -330,12 +331,12 @@ export function AdminApp({ onPublicDataChanged }: { onPublicDataChanged: () => v
 
   if (!user || !role) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#123C32] px-6 text-[#F7F4ED]">
-        <div className="w-full max-w-md border border-[#C6A66B]/30 bg-[#174D3F] p-8 sm:p-10">
+      <div className="min-h-screen flex items-center justify-center bg-[#101D3A] px-6 text-[#F7F4ED]">
+        <div className="w-full max-w-md border border-[#D4B569]/30 bg-[#182B52] p-8 sm:p-10">
           <img
             src={BRAND_IMAGES.logo}
             alt="C4 Hospitality logo"
-            className="h-20 w-auto rounded-[2px] border border-[#C6A66B]/40 object-cover"
+            className="h-28 w-28 object-contain drop-shadow-[0_6px_22px_rgba(212,181,105,0.28)]"
           />
           <h1 className="mt-5 font-serif-display text-4xl text-[#F7F4ED]">
             C4 Hospitality Admin
@@ -345,12 +346,12 @@ export function AdminApp({ onPublicDataChanged }: { onPublicDataChanged: () => v
           </p>
 
           {authError && (
-            <div role="alert" className="mt-5 border border-[#C6A66B]/50 bg-[#123C32] px-4 py-3 text-xs text-[#C6A66B]">
+            <div role="alert" className="mt-5 border border-[#D4B569]/50 bg-[#101D3A] px-4 py-3 text-xs text-[#D4B569]">
               {authError}
             </div>
           )}
           {authNotice && (
-            <div role="status" className="mt-5 border border-[#F7F4ED]/30 bg-[#123C32] px-4 py-3 text-xs text-[#F7F4ED]">
+            <div role="status" className="mt-5 border border-[#F7F4ED]/30 bg-[#101D3A] px-4 py-3 text-xs text-[#F7F4ED]">
               {authNotice}
             </div>
           )}
@@ -369,7 +370,7 @@ export function AdminApp({ onPublicDataChanged }: { onPublicDataChanged: () => v
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
                   placeholder="name@c4hospitality.com"
-                  className="mt-1.5 w-full border border-[#F7F4ED]/25 bg-[#123C32] px-3.5 py-2.5 text-sm text-[#F7F4ED] placeholder:text-[#F7F4ED]/40 focus:border-[#C6A66B] focus:outline-none"
+                  className="mt-1.5 w-full border border-[#F7F4ED]/25 bg-[#101D3A] px-3.5 py-2.5 text-sm text-[#F7F4ED] placeholder:text-[#F7F4ED]/40 focus:border-[#D4B569] focus:outline-none"
                 />
               </div>
 
@@ -385,7 +386,7 @@ export function AdminApp({ onPublicDataChanged }: { onPublicDataChanged: () => v
                     autoComplete="current-password"
                     value={passwordInput}
                     onChange={(e) => setPasswordInput(e.target.value)}
-                    className="mt-1.5 w-full border border-[#F7F4ED]/25 bg-[#123C32] px-3.5 py-2.5 text-sm text-[#F7F4ED] focus:border-[#C6A66B] focus:outline-none"
+                    className="mt-1.5 w-full border border-[#F7F4ED]/25 bg-[#101D3A] px-3.5 py-2.5 text-sm text-[#F7F4ED] focus:border-[#D4B569] focus:outline-none"
                   />
                 </div>
               )}
@@ -393,7 +394,7 @@ export function AdminApp({ onPublicDataChanged }: { onPublicDataChanged: () => v
               <button
                 type="submit"
                 disabled={signingIn}
-                className="w-full bg-[#C6A66B] px-5 py-3 text-sm font-semibold text-[#123C32] transition-colors hover:bg-[#d4b880] disabled:opacity-60"
+                className="w-full bg-[#D4B569] px-5 py-3 text-sm font-semibold text-[#101D3A] transition-colors hover:bg-[#e0c67e] disabled:opacity-60"
               >
                 {signingIn
                   ? 'Please wait…'
@@ -409,7 +410,7 @@ export function AdminApp({ onPublicDataChanged }: { onPublicDataChanged: () => v
                   setAuthError('');
                   setAuthNotice('');
                 }}
-                className="w-full text-center text-xs text-[#F7F4ED]/70 hover:text-[#C6A66B]"
+                className="w-full text-center text-xs text-[#F7F4ED]/70 hover:text-[#D4B569]"
               >
                 {resetMode ? 'Back to Sign In' : 'Forgot password?'}
               </button>
@@ -420,7 +421,7 @@ export function AdminApp({ onPublicDataChanged }: { onPublicDataChanged: () => v
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="w-full border border-[#F7F4ED]/40 px-5 py-3 text-sm font-semibold text-[#F7F4ED] hover:border-[#C6A66B]"
+                className="w-full border border-[#F7F4ED]/40 px-5 py-3 text-sm font-semibold text-[#F7F4ED] hover:border-[#D4B569]"
               >
                 Sign Out &amp; Switch Account
               </button>
@@ -429,7 +430,7 @@ export function AdminApp({ onPublicDataChanged }: { onPublicDataChanged: () => v
 
           <Link
             to="/"
-            className="mt-6 block text-center text-xs text-[#F7F4ED]/70 hover:text-[#C6A66B]"
+            className="mt-6 block text-center text-xs text-[#F7F4ED]/70 hover:text-[#D4B569]"
           >
             Return to Public Website
           </Link>

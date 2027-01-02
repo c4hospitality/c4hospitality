@@ -54,13 +54,13 @@ export function ImageLightboxProvider({ children }: { children: React.ReactNode 
           aria-modal="true"
           aria-label={activeImage.alt || 'Enlarged image preview'}
           onClick={closeLightbox}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0B1F19]/95 p-4 backdrop-blur-sm sm:p-8"
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0B152A]/95 p-4 backdrop-blur-sm sm:p-8"
         >
           <button
             type="button"
             onClick={closeLightbox}
             aria-label="Close enlarged image"
-            className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#F7F4ED]/25 bg-[#123C32]/85 text-[#F7F4ED] transition-colors hover:border-[#C6A66B] hover:text-[#C6A66B] sm:right-6 sm:top-6"
+            className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#F7F4ED]/25 bg-[#101D3A]/85 text-[#F7F4ED] transition-colors hover:border-[#D4B569] hover:text-[#D4B569] sm:right-6 sm:top-6"
           >
             <X className="h-5 w-5" />
           </button>

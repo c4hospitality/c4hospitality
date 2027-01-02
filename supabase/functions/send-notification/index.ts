@@ -134,12 +134,12 @@ Deno.serve(async (req) => {
     // Build safe branded HTML strictly from escaped plain text (no untrusted HTML injection)
     const html = `
       <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #e3ddd0;">
-        <div style="background:#123C32;color:#C6A66B;padding:20px 24px;">
+        <div style="background:#101D3A;color:#D4B569;padding:20px 24px;">
           <h1 style="margin:0;font-family:Georgia,serif;font-size:22px;font-weight:500;">C4 Hospitality</h1>
           <p style="margin:4px 0 0;color:#F7F4ED;font-size:12px;">Elevating Hospitality. Maximising Hotel Performance.</p>
         </div>
         <div style="padding:24px;color:#202622;font-size:14px;line-height:1.6;">
-          <h2 style="margin:0 0 12px;color:#123C32;font-size:17px;">${escapeHtml(subject)}</h2>
+          <h2 style="margin:0 0 12px;color:#101D3A;font-size:17px;">${escapeHtml(subject)}</h2>
           <p style="white-space:pre-wrap;margin:0;">${escapeHtml(messageText)}</p>
         </div>
         <div style="background:#F7F4ED;color:#575F59;padding:14px 24px;font-size:11px;border-top:1px solid #e3ddd0;">

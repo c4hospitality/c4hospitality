@@ -116,7 +116,7 @@ export function SettlementsModule({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-serif-display text-2xl text-[#123C32]">Hotel Settlements</h2>
+        <h2 className="font-serif-display text-2xl text-[#101D3A]">Hotel Settlements</h2>
         <p className="text-xs text-[#575F59]">
           Compute commission deductions, refunds, net payable balances, and export partner settlement statements.
         </p>
@@ -215,7 +215,7 @@ export function SettlementsModule({
         <div className="grid gap-4 border-t border-[#E3DDD0] pt-4 text-xs sm:grid-cols-3 lg:grid-cols-6">
           <div>
             <p className="text-[#575F59]">Bookings</p>
-            <p className="mt-1 text-base font-semibold tabular-nums text-[#123C32]">{computed.count}</p>
+            <p className="mt-1 text-base font-semibold tabular-nums text-[#101D3A]">{computed.count}</p>
           </div>
           <div>
             <p className="text-[#575F59]">Gross Value</p>
@@ -231,7 +231,7 @@ export function SettlementsModule({
           </div>
           <div>
             <p className="text-[#575F59]">Net Payable</p>
-            <p className="mt-1 text-base font-semibold tabular-nums text-[#123C32]">{formatCurrency(computed.netHotelPayable)}</p>
+            <p className="mt-1 text-base font-semibold tabular-nums text-[#101D3A]">{formatCurrency(computed.netHotelPayable)}</p>
           </div>
           <div>
             <p className="text-[#575F59]">Outstanding</p>
@@ -243,7 +243,7 @@ export function SettlementsModule({
           <button
             type="submit"
             disabled={saving}
-            className="bg-[#123C32] px-6 py-2.5 text-xs font-semibold text-[#F7F4ED] hover:bg-[#174D3F] disabled:opacity-60"
+            className="bg-[#101D3A] px-6 py-2.5 text-xs font-semibold text-[#F7F4ED] hover:bg-[#182B52] disabled:opacity-60"
           >
             {saving ? 'Recording…' : 'Record Settlement'}
           </button>
@@ -274,7 +274,7 @@ export function SettlementsModule({
             ) : (
               settlements.map((s) => (
                 <tr key={s.id}>
-                  <td className="px-4 py-3 font-mono text-[#123C32]">{s.settlementRef}</td>
+                  <td className="px-4 py-3 font-mono text-[#101D3A]">{s.settlementRef}</td>
                   <td className="px-4 py-3 font-medium">{s.hotelName || s.hotelId}</td>
                   <td className="px-4 py-3 text-[#575F59]">
                     {s.periodStart} to {s.periodEnd}
@@ -289,7 +289,7 @@ export function SettlementsModule({
                     <button
                       type="button"
                       onClick={() => downloadSettlementStatementPDF(s, settings)}
-                      className="inline-flex items-center gap-1 border border-[#E3DDD0] px-2.5 py-1.5 font-semibold text-[#123C32] hover:border-[#123C32]"
+                      className="inline-flex items-center gap-1 border border-[#E3DDD0] px-2.5 py-1.5 font-semibold text-[#101D3A] hover:border-[#101D3A]"
                     >
                       <Download className="h-3 w-3" />
                       PDF

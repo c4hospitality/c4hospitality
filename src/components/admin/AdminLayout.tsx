@@ -98,16 +98,21 @@ export function AdminLayout({
   const activeLabel = visibleItems.find((i) => i.id === active)?.label || 'Dashboard Overview';
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-[#123C32] text-[#F7F4ED]">
-      <div className="flex h-16 items-center justify-between border-b border-[#F7F4ED]/10 px-4">
-        <Link to="/" className="flex items-center gap-2.5 whitespace-nowrap">
+    <div className="flex h-full flex-col bg-[#101D3A] text-[#F7F4ED]">
+      <div className="flex h-20 items-center justify-between border-b border-[#F7F4ED]/10 px-4">
+        <Link to="/" className="group flex items-center gap-3 whitespace-nowrap">
           <img
             src={BRAND_IMAGES.logo}
             alt="C4 Hospitality logo"
-            className="h-9 w-auto rounded-[2px] border border-[#C6A66B]/40 object-cover"
+            className="h-14 w-14 shrink-0 object-contain drop-shadow-[0_2px_10px_rgba(212,181,105,0.25)] transition-transform duration-300 group-hover:scale-105"
           />
-          <span className="font-serif-display text-xl text-[#C6A66B]">
-            C4 Hospitality
+          <span className="flex flex-col leading-none">
+            <span className="font-serif-display text-xl font-semibold text-[#D4B569]">
+              C4 Hospitality
+            </span>
+            <span className="mt-1 text-[9px] font-medium uppercase tracking-[0.18em] text-[#F7F4ED]/65">
+              Admin ERP
+            </span>
           </span>
         </Link>
         <button
@@ -134,8 +139,8 @@ export function AdminLayout({
               }}
               className={`flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-xs font-medium transition-colors whitespace-nowrap ${
                 isActive
-                  ? 'bg-[#174D3F] text-[#C6A66B]'
-                  : 'text-[#F7F4ED]/80 hover:bg-[#174D3F]/60 hover:text-[#F7F4ED]'
+                  ? 'bg-[#182B52] text-[#D4B569]'
+                  : 'text-[#F7F4ED]/80 hover:bg-[#182B52]/60 hover:text-[#F7F4ED]'
               }`}
             >
               <span className="flex items-center gap-3 min-w-0">
@@ -143,7 +148,7 @@ export function AdminLayout({
                 <span className="truncate">{item.label}</span>
               </span>
               {item.id === 'notifications' && unreadCount > 0 && (
-                <span className="ml-2 font-mono text-[10px] font-semibold text-[#C6A66B] tabular-nums">
+                <span className="ml-2 font-mono text-[10px] font-semibold text-[#D4B569] tabular-nums">
                   {unreadCount}
                 </span>
               )}
@@ -154,9 +159,9 @@ export function AdminLayout({
 
       <div className="border-t border-[#F7F4ED]/10 p-4 text-xs">
         <p className="truncate font-medium text-[#F7F4ED]">{userEmail}</p>
-        <p className="mt-0.5 text-[#C6A66B] capitalize">{role.replace(/_/g, ' ')}</p>
+        <p className="mt-0.5 text-[#D4B569] capitalize">{role.replace(/_/g, ' ')}</p>
         <div className="mt-3 flex items-center justify-between gap-2">
-          <Link to="/" className="text-[#F7F4ED]/70 hover:text-[#C6A66B]">
+          <Link to="/" className="text-[#F7F4ED]/70 hover:text-[#D4B569]">
             View Website
           </Link>
           <button
@@ -197,7 +202,7 @@ export function AdminLayout({
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open sidebar menu"
-              className="border border-[#E3DDD0] p-2 text-[#123C32] lg:hidden"
+              className="border border-[#E3DDD0] p-2 text-[#101D3A] lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -205,7 +210,7 @@ export function AdminLayout({
               <p className="text-[11px] text-[#575F59] truncate">
                 Admin ERP <span aria-hidden="true">/</span> {activeLabel}
               </p>
-              <h1 className="font-serif-display text-2xl font-medium text-[#123C32] leading-none truncate">
+              <h1 className="font-serif-display text-2xl font-medium text-[#101D3A] leading-none truncate">
                 {activeLabel}
               </h1>
             </div>
@@ -215,7 +220,7 @@ export function AdminLayout({
             type="button"
             onClick={onRefresh}
             disabled={refreshing}
-            className="border border-[#E3DDD0] bg-[#F7F4ED] px-4 py-2 text-xs font-semibold text-[#123C32] hover:border-[#123C32] disabled:opacity-60 whitespace-nowrap shrink-0"
+            className="border border-[#E3DDD0] bg-[#F7F4ED] px-4 py-2 text-xs font-semibold text-[#101D3A] hover:border-[#101D3A] disabled:opacity-60 whitespace-nowrap shrink-0"
           >
             {refreshing ? 'Refreshing…' : 'Refresh Data'}
           </button>

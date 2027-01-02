@@ -154,6 +154,14 @@ export function isConfiguredContactValue(raw: string | undefined): boolean {
   return !trimmed.includes('[') && !trimmed.toLowerCase().includes('to be updated');
 }
 
+export function toTelHref(raw: string | undefined): string | null {
+  if (!isConfiguredContactValue(raw) || !raw) return null;
+  const cleaned = raw.trim().replace(/[^+\d]/g, '');
+  const digits = cleaned.replace(/\D/g, '');
+  if (digits.length < 7 || digits.length > 15) return null;
+  return `tel:${cleaned}`;
+}
+
 export function isValidWhatsAppNumber(raw: string): boolean {
   if (!isConfiguredContactValue(raw)) return false;
   const digits = raw.replace(/\D/g, '');

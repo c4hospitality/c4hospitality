@@ -274,7 +274,7 @@ export function BookingsModule({
   return (
     <div className="space-y-6">
       {notice && (
-        <div className="border border-[#C6A66B] bg-white px-4 py-3 text-sm text-[#174D3F]">
+        <div className="border border-[#D4B569] bg-white px-4 py-3 text-sm text-[#182B52]">
           {notice}
         </div>
       )}
@@ -304,20 +304,20 @@ export function BookingsModule({
         <button
           type="button"
           onClick={() => setShowCreate((prev) => !prev)}
-          className="bg-[#174D3F] px-4 py-2 text-xs font-semibold text-[#F7F4ED]"
+          className="bg-[#182B52] px-4 py-2 text-xs font-semibold text-[#F7F4ED]"
         >
           {showCreate ? 'Cancel' : 'New Booking'}
         </button>
       </div>
 
       {showCreate && (
-        <form onSubmit={handleCreate} className="border border-[#174D3F] bg-white p-6 space-y-4">
+        <form onSubmit={handleCreate} className="border border-[#182B52] bg-white p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-serif-display text-2xl text-[#174D3F]">Create Direct Booking</h2>
+            <h2 className="font-serif-display text-2xl text-[#182B52]">Create Direct Booking</h2>
             <button
               type="button"
               onClick={handleEstimateTariff}
-              className="border border-[#C6A66B] px-3 py-1.5 text-xs font-semibold text-[#174D3F] hover:bg-[#F7F4ED]"
+              className="border border-[#D4B569] px-3 py-1.5 text-xs font-semibold text-[#182B52] hover:bg-[#F7F4ED]"
             >
               Estimate From B2B Rate
             </button>
@@ -422,7 +422,7 @@ export function BookingsModule({
           <button
             type="submit"
             disabled={saving || availableRooms.length === 0}
-            className="bg-[#174D3F] px-6 py-2.5 text-xs font-semibold text-[#F7F4ED] disabled:opacity-50"
+            className="bg-[#182B52] px-6 py-2.5 text-xs font-semibold text-[#F7F4ED] disabled:opacity-50"
           >
             {saving ? 'Confirming…' : 'Confirm Booking'}
           </button>
@@ -455,14 +455,14 @@ export function BookingsModule({
             ) : (
               filtered.map((b) => (
                 <tr key={b.id} className="hover:bg-[#F7F4ED]/60">
-                  <td className="px-4 py-3 font-mono text-[#174D3F]">{b.bookingRef}</td>
+                  <td className="px-4 py-3 font-mono text-[#182B52]">{b.bookingRef}</td>
                   <td className="px-4 py-3 font-medium">{b.customerName}</td>
                   <td className="px-4 py-3">
                     {b.hotelName}
                     {b.roomCategory ? <span className="block text-[11px] text-[#5A625D]">{b.roomCategory}</span> : null}
                   </td>
                   <td className="px-4 py-3 tabular-nums whitespace-nowrap">{b.checkIn} → {b.checkOut}</td>
-                  <td className="px-4 py-3 text-right font-mono tabular-nums text-[#8A7548]">
+                  <td className="px-4 py-3 text-right font-mono tabular-nums text-[#8F763B]">
                     {formatCurrency(b.b2bTariff || 0)}
                   </td>
                   <td className="px-4 py-3 text-right font-mono tabular-nums">{formatCurrency(b.totalAmount)}</td>
@@ -474,7 +474,7 @@ export function BookingsModule({
                       type="button"
                       onClick={() => downloadBookingVoucherPDF(b, settings)}
                       title="Download PDF Voucher"
-                      className="inline-flex items-center gap-1 font-semibold text-[#174D3F] hover:underline"
+                      className="inline-flex items-center gap-1 font-semibold text-[#182B52] hover:underline"
                     >
                       <FileDown className="h-3.5 w-3.5" />
                       PDF
@@ -496,11 +496,11 @@ export function BookingsModule({
       </div>
 
       {selected && (
-        <div className="border border-[#174D3F] bg-white p-6 space-y-5">
+        <div className="border border-[#182B52] bg-white p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E2D9] pb-4">
             <div>
-              <p className="font-mono text-xs text-[#8A7548]">{selected.bookingRef}</p>
-              <h2 className="font-serif-display text-3xl text-[#174D3F]">{selected.customerName}</h2>
+              <p className="font-mono text-xs text-[#8F763B]">{selected.bookingRef}</p>
+              <h2 className="font-serif-display text-3xl text-[#182B52]">{selected.customerName}</h2>
               <p className="mt-1 text-xs text-[#5A625D]">
                 {selected.hotelName} · {selected.roomCategory || 'Room'} · {selected.checkIn} to {selected.checkOut}
               </p>
@@ -510,7 +510,7 @@ export function BookingsModule({
                 type="button"
                 disabled={sendingEmail || !selected.customerEmail}
                 onClick={() => handleSendEmail(selected)}
-                className="inline-flex items-center gap-1.5 border border-[#174D3F] px-4 py-2 text-xs font-semibold text-[#174D3F] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 border border-[#182B52] px-4 py-2 text-xs font-semibold text-[#182B52] disabled:opacity-50"
               >
                 <Mail className="h-3.5 w-3.5" />
                 {sendingEmail ? 'Sending…' : 'Email Guest'}
@@ -518,7 +518,7 @@ export function BookingsModule({
               <button
                 type="button"
                 onClick={() => downloadBookingVoucherPDF(selected, settings)}
-                className="bg-[#174D3F] px-4 py-2 text-xs font-semibold text-[#F7F4ED]"
+                className="bg-[#182B52] px-4 py-2 text-xs font-semibold text-[#F7F4ED]"
               >
                 Download PDF Voucher
               </button>
@@ -537,8 +537,8 @@ export function BookingsModule({
                 onClick={() => handleStatusUpdate(selected, st)}
                 className={`px-3 py-1.5 text-xs font-medium border ${
                   selected.bookingStatus === st
-                    ? 'border-[#174D3F] bg-[#174D3F] text-[#F7F4ED]'
-                    : 'border-[#E5E2D9] text-[#202622] hover:border-[#174D3F]'
+                    ? 'border-[#182B52] bg-[#182B52] text-[#F7F4ED]'
+                    : 'border-[#E5E2D9] text-[#202622] hover:border-[#182B52]'
                 }`}
               >
                 {st}
@@ -547,7 +547,7 @@ export function BookingsModule({
           </div>
 
           <div className="space-y-3 border-t border-[#E5E2D9] pt-4">
-            <h3 className="font-serif-display text-xl text-[#174D3F]">Internal Notes</h3>
+            <h3 className="font-serif-display text-xl text-[#182B52]">Internal Notes</h3>
             {selected.enquiryId ? (
               <>
                 <div className="flex gap-2">
@@ -566,7 +566,7 @@ export function BookingsModule({
                       setNoteText('');
                       setNotes(await fetchNotes('enquiries', selected.enquiryId));
                     }}
-                    className="border border-[#174D3F] px-4 py-2 text-xs font-semibold text-[#174D3F]"
+                    className="border border-[#182B52] px-4 py-2 text-xs font-semibold text-[#182B52]"
                   >
                     Add
                   </button>

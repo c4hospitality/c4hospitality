@@ -44,7 +44,7 @@ export function B2BPortalAdminModule({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif-display text-2xl text-[#123C32]">
+          <h2 className="font-serif-display text-2xl text-[#101D3A]">
             Agents, Hotel Partners &amp; Inbox
           </h2>
           <p className="text-xs text-[#575F59]">
@@ -67,12 +67,12 @@ export function B2BPortalAdminModule({
             onClick={() => setTab(item.id)}
             className={`border-b-2 pb-3 text-xs font-semibold transition-colors ${
               tab === item.id
-                ? 'border-[#C6A66B] text-[#123C32]'
-                : 'border-transparent text-[#575F59] hover:text-[#123C32]'
+                ? 'border-[#D4B569] text-[#101D3A]'
+                : 'border-transparent text-[#575F59] hover:text-[#101D3A]'
             }`}
           >
             {item.label}{' '}
-            <span className="ml-1 font-mono text-[11px] tabular-nums text-[#8A7548]">
+            <span className="ml-1 font-mono text-[11px] tabular-nums text-[#8F763B]">
               {item.count}
             </span>
           </button>
@@ -108,7 +108,7 @@ export function B2BPortalAdminModule({
               ) : (
                 travelAgents.map((a) => (
                   <tr key={a.id}>
-                    <td className="px-4 py-3 font-medium text-[#123C32]">{a.agencyName}</td>
+                    <td className="px-4 py-3 font-medium text-[#101D3A]">{a.agencyName}</td>
                     <td className="px-4 py-3">
                       <p>{a.contactPerson}</p>
                       <p className="text-[11px] text-[#575F59]">
@@ -126,7 +126,7 @@ export function B2BPortalAdminModule({
                           type="button"
                           disabled={busyId === a.id}
                           onClick={() => handleAgentStatus(a.id, 'approved', a.markupPercent)}
-                          className="bg-[#123C32] px-2.5 py-1 text-[11px] font-semibold text-[#F7F4ED] hover:bg-[#174D3F] disabled:opacity-50"
+                          className="bg-[#101D3A] px-2.5 py-1 text-[11px] font-semibold text-[#F7F4ED] hover:bg-[#182B52] disabled:opacity-50"
                         >
                           Approve
                         </button>
@@ -184,7 +184,7 @@ export function B2BPortalAdminModule({
                 partnerEnquiries.map((p) => (
                   <tr key={p.id}>
                     <td className="px-4 py-3">
-                      <p className="font-medium text-[#123C32]">{p.propertyName}</p>
+                      <p className="font-medium text-[#101D3A]">{p.propertyName}</p>
                       <p className="text-[11px] text-[#575F59]">{p.location}</p>
                     </td>
                     <td className="px-4 py-3">
@@ -221,7 +221,7 @@ export function B2BPortalAdminModule({
             contactMessages.map((m) => (
               <div key={m.id} className="p-5 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-semibold text-[#123C32]">{m.subject}</p>
+                  <p className="font-semibold text-[#101D3A]">{m.subject}</p>
                   <span className="text-[#575F59]">{m.status}</span>
                 </div>
                 <p className="mt-1 text-[#575F59]">

@@ -28,12 +28,12 @@ function drawBrandHeader(
   metaRight?: string,
 ): number {
   const pageWidth = doc.internal.pageSize.getWidth();
-  // Forest Green #123C32
-  doc.setFillColor(18, 60, 50);
+  // Midnight Navy #101D3A
+  doc.setFillColor(16, 29, 58);
   doc.rect(0, 0, pageWidth, 38, 'F');
 
-  // Champagne Gold #C6A66B
-  doc.setTextColor(198, 166, 107);
+  // Logo Gold #D4B569
+  doc.setTextColor(212, 181, 105);
   doc.setFont('times', 'bold');
   doc.setFontSize(22);
   doc.text(settings.companyName?.toUpperCase() || 'C4 HOSPITALITY', 16, 17);
@@ -45,7 +45,7 @@ function drawBrandHeader(
   doc.text(settings.tagline || 'Elevating Hospitality. Maximising Hotel Performance.', 16, 24);
   doc.text(settings.supportingLine || 'Strategic Hotel Sales, Marketing & Reservation Management', 16, 30);
 
-  doc.setTextColor(198, 166, 107);
+  doc.setTextColor(212, 181, 105);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
   doc.text(title, pageWidth - 16, 17, { align: 'right' });
@@ -61,7 +61,7 @@ function drawBrandHeader(
 
 function drawFooter(doc: JsPDFInstance, settings: SiteSettings): void {
   const pageWidth = doc.internal.pageSize.getWidth();
-  doc.setDrawColor(198, 166, 107);
+  doc.setDrawColor(212, 181, 105);
   doc.line(16, 268, pageWidth - 16, 268);
   doc.setFontSize(8);
   doc.setTextColor(87, 95, 89);
@@ -120,7 +120,7 @@ export async function downloadBookingVoucherPDF(booking: Booking, settings: Site
         booking.roomCategory || 'As confirmed',
       ],
     ],
-    headStyles: { fillColor: [18, 60, 50], textColor: [247, 244, 237], fontSize: 8.5 },
+    headStyles: { fillColor: [16, 29, 58], textColor: [247, 244, 237], fontSize: 8.5 },
     bodyStyles: { textColor: [32, 38, 34], fontSize: 8.5 },
     theme: 'grid',
     margin: { left: 16, right: 16 },
@@ -138,7 +138,7 @@ export async function downloadBookingVoucherPDF(booking: Booking, settings: Site
       ['Balance Payable', formatCurrency(booking.balanceAmount)],
       ['Payment Status', booking.paymentStatus],
     ],
-    headStyles: { fillColor: [23, 77, 63], textColor: [198, 166, 107], fontSize: 9 },
+    headStyles: { fillColor: [24, 43, 82], textColor: [212, 181, 105], fontSize: 9 },
     bodyStyles: { textColor: [32, 38, 34], fontSize: 9 },
     columnStyles: { 1: { halign: 'right' } },
     theme: 'striped',
@@ -222,7 +222,7 @@ export async function downloadQuotationPDF(quotation: Quotation, settings: SiteS
     body: itemRows.length
       ? itemRows
       : [['Hotel Stay Package', String(quotation.rooms), formatCurrency(quotation.subtotal), '—', formatCurrency(quotation.totalAmount)]],
-    headStyles: { fillColor: [18, 60, 50], textColor: [247, 244, 237], fontSize: 8.5 },
+    headStyles: { fillColor: [16, 29, 58], textColor: [247, 244, 237], fontSize: 8.5 },
     bodyStyles: { textColor: [32, 38, 34], fontSize: 8.5 },
     columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } },
     margin: { left: 16, right: 16 },
@@ -277,7 +277,7 @@ export async function downloadPaymentReceiptPDF(payment: Payment, settings: Site
       ['Amount Received', formatCurrency(payment.amount)],
       ['Recorded By', payment.recordedBy || '—'],
     ],
-    headStyles: { fillColor: [18, 60, 50], textColor: [247, 244, 237] },
+    headStyles: { fillColor: [16, 29, 58], textColor: [247, 244, 237] },
     margin: { left: 16, right: 16 },
   });
   drawFooter(doc, settings);
@@ -308,7 +308,7 @@ export async function downloadSettlementStatementPDF(settlement: HotelSettlement
       ['Outstanding Balance', formatCurrency(settlement.outstandingAmount)],
       ['Status', settlement.status],
     ],
-    headStyles: { fillColor: [18, 60, 50], textColor: [247, 244, 237] },
+    headStyles: { fillColor: [16, 29, 58], textColor: [247, 244, 237] },
     columnStyles: { 1: { halign: 'right' } },
     margin: { left: 16, right: 16 },
   });
@@ -338,9 +338,9 @@ export async function exportTableToPDF(
 ): Promise<void> {
   const { jsPDF, autoTable } = await loadPdfLibs();
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-  doc.setFillColor(18, 60, 50);
+  doc.setFillColor(16, 29, 58);
   doc.rect(0, 0, doc.internal.pageSize.getWidth(), 24, 'F');
-  doc.setTextColor(198, 166, 107);
+  doc.setTextColor(212, 181, 105);
   doc.setFont('times', 'bold');
   doc.setFontSize(16);
   doc.text('C4 HOSPITALITY', 14, 12);
@@ -353,7 +353,7 @@ export async function exportTableToPDF(
     startY: 30,
     head: [headers],
     body: rows,
-    headStyles: { fillColor: [18, 60, 50], textColor: [247, 244, 237], fontSize: 8 },
+    headStyles: { fillColor: [16, 29, 58], textColor: [247, 244, 237], fontSize: 8 },
     bodyStyles: { textColor: [32, 38, 34], fontSize: 7.5 },
     theme: 'striped',
     margin: { left: 12, right: 12 },

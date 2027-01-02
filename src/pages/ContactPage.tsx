@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { updateDocumentSeo } from '../lib/router';
 import { submitContactMessage } from '../lib/db';
-import { buildWhatsAppUrl, validateEmail } from '../utils/hospitality';
+import { buildWhatsAppUrl, isConfiguredContactValue, toTelHref, validateEmail } from '../utils/hospitality';
 import type { SiteSettings } from '../types/hospitality';
 
 export function ContactPage({ settings }: { settings: SiteSettings }) {
@@ -54,9 +54,9 @@ export function ContactPage({ settings }: { settings: SiteSettings }) {
 
   return (
     <div>
-      <section className="bg-[#123C32] text-[#F7F4ED]">
+      <section className="bg-[#101D3A] text-[#F7F4ED]">
         <div className="mx-auto max-w-[1280px] px-6 py-20 lg:px-10">
-          <p className="text-xs font-medium tracking-[0.16em] text-[#C6A66B]">
+          <p className="text-xs font-medium tracking-[0.16em] text-[#D4B569]">
             Get in Touch
           </p>
           <h1 className="mt-3 font-serif-display text-5xl font-medium lg:text-6xl">
@@ -71,63 +71,97 @@ export function ContactPage({ settings }: { settings: SiteSettings }) {
       <section className="mx-auto max-w-[1280px] px-6 py-16 lg:px-10">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <h2 className="font-serif-display text-3xl text-[#174D3F]">Official Details</h2>
+            <h2 className="font-serif-display text-3xl text-[#182B52]">Official Details</h2>
             <dl className="mt-6 space-y-5 border-t border-[#E5E2D9] pt-6 text-sm">
-              <div>
-                <dt className="text-xs text-[#5A625D]">Business Phone</dt>
-                <dd className="mt-1 font-medium text-[#202622]">{settings.phone}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-[#5A625D]">WhatsApp Desk</dt>
-                <dd className="mt-1 font-medium text-[#202622]">{settings.whatsappNumber}</dd>
-                {waUrl ? (
-                  <a
-                    href={waUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-2 inline-block border-b border-[#174D3F] pb-0.5 text-xs font-semibold text-[#174D3F]"
-                  >
-                    Chat on WhatsApp
-                  </a>
-                ) : (
-                  <p className="mt-1 text-xs text-[#5A625D]">
-                    WhatsApp link activates automatically once the official number is added in Admin Settings.
-                  </p>
-                )}
-              </div>
+              {isConfiguredContactValue(settings.phone) && (
+                <div>
+                  <dt className="text-xs text-[#5A625D]">Business Phone</dt>
+                  <dd className="mt-1 font-medium text-[#202622]">
+                    {toTelHref(settings.phone) ? (
+                      <a href={toTelHref(settings.phone)!} className="hover:text-[#182B52] hover:underline">
+                        {settings.phone}
+                      </a>
+                    ) : (
+                      settings.phone
+                    )}
+                  </dd>
+                </div>
+              )}
+              {isConfiguredContactValue(settings.whatsappNumber) && (
+                <div>
+                  <dt className="text-xs text-[#5A625D]">WhatsApp Desk</dt>
+                  <dd className="mt-1 font-medium text-[#202622]">{settings.whatsappNumber}</dd>
+                  {waUrl && (
+                    <a
+                      href={waUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-block border-b border-[#182B52] pb-0.5 text-xs font-semibold text-[#182B52]"
+                    >
+                      Chat on WhatsApp
+                    </a>
+                  )}
+                </div>
+              )}
               <div>
                 <dt className="text-xs text-[#5A625D]">Email Address</dt>
                 <dd className="mt-1 font-medium text-[#202622]">
                   <a
                     href={`mailto:${
-                      settings.email && !settings.email.startsWith('[')
+                      isConfiguredContactValue(settings.email)
                         ? settings.email.trim()
                         : 'c4reservation@gmail.com'
                     }`}
-                    className="hover:text-[#174D3F] hover:underline"
+                    className="hover:text-[#182B52] hover:underline"
                   >
-                    {settings.email && !settings.email.startsWith('[')
+                    {isConfiguredContactValue(settings.email)
                       ? settings.email
                       : 'c4reservation@gmail.com'}
                   </a>
                 </dd>
               </div>
-              <div>
-                <dt className="text-xs text-[#5A625D]">Registered Office Address</dt>
-                <dd className="mt-1 font-medium text-[#202622]">{settings.officeAddress}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-[#5A625D]">Hours</dt>
-                <dd className="mt-1 text-[#5A625D]">{settings.businessHours}</dd>
-              </div>
+              {isConfiguredContactValue(settings.officeAddress) && (
+                <div>
+                  <dt className="text-xs text-[#5A625D]">Registered Office Address</dt>
+                  <dd className="mt-1 whitespace-pre-line font-medium text-[#202622]">{settings.officeAddress}</dd>
+                </div>
+              )}
+              {isConfiguredContactValue(settings.businessHours) && (
+                <div>
+                  <dt className="text-xs text-[#5A625D]">Hours</dt>
+                  <dd className="mt-1 text-[#5A625D]">{settings.businessHours}</dd>
+                </div>
+              )}
+              {(settings.instagramUrl || settings.facebookUrl || settings.linkedinUrl) && (
+                <div>
+                  <dt className="text-xs text-[#5A625D]">Connect</dt>
+                  <dd className="mt-1.5 flex flex-wrap gap-4 text-xs font-semibold text-[#182B52]">
+                    {settings.instagramUrl && (
+                      <a href={settings.instagramUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                        Instagram
+                      </a>
+                    )}
+                    {settings.facebookUrl && (
+                      <a href={settings.facebookUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                        Facebook
+                      </a>
+                    )}
+                    {settings.linkedinUrl && (
+                      <a href={settings.linkedinUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                        LinkedIn
+                      </a>
+                    )}
+                  </dd>
+                </div>
+              )}
             </dl>
           </div>
 
           <div className="lg:col-span-7">
             {done ? (
               <div className="border border-[#E5E2D9] bg-white p-10">
-                <CheckCircle2 className="h-9 w-9 text-[#174D3F]" strokeWidth={1.5} />
-                <h2 className="mt-4 font-serif-display text-3xl text-[#174D3F]">Message Sent</h2>
+                <CheckCircle2 className="h-9 w-9 text-[#182B52]" strokeWidth={1.5} />
+                <h2 className="mt-4 font-serif-display text-3xl text-[#182B52]">Message Sent</h2>
                 <p className="mt-3 text-sm text-[#5A625D]">
                   Thank you for contacting C4 Hospitality. Our team has received your message and will respond shortly.
                 </p>
@@ -200,7 +234,7 @@ export function ContactPage({ settings }: { settings: SiteSettings }) {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="bg-[#174D3F] px-7 py-3 text-sm font-semibold text-[#F7F4ED] hover:bg-[#123C32] disabled:opacity-60"
+                  className="bg-[#182B52] px-7 py-3 text-sm font-semibold text-[#F7F4ED] hover:bg-[#101D3A] disabled:opacity-60"
                 >
                   {submitting ? 'Sending…' : 'Send Message'}
                 </button>

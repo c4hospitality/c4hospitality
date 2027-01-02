@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   formatTimestamp,
   saveProfile,
@@ -152,15 +152,15 @@ export function ReportsModule({
       {reports.map((rep) => (
         <div key={rep.title} className="border border-[#E5E2D9] bg-white p-6 flex flex-col justify-between gap-5">
           <div>
-            <h2 className="font-serif-display text-2xl text-[#174D3F]">{rep.title}</h2>
+            <h2 className="font-serif-display text-2xl text-[#182B52]">{rep.title}</h2>
             <p className="mt-1.5 text-xs text-[#5A625D]">{rep.description}</p>
             <p className="mt-3 font-mono text-lg text-[#202622] tabular-nums">{rep.rows.length} matching records</p>
           </div>
           <div className="flex flex-wrap gap-3 border-t border-[#E5E2D9] pt-4">
-            <button type="button" onClick={rep.runExcel} className="bg-[#174D3F] px-4 py-2 text-xs font-semibold text-[#F7F4ED]">
+            <button type="button" onClick={rep.runExcel} className="bg-[#182B52] px-4 py-2 text-xs font-semibold text-[#F7F4ED]">
               Export Excel (.xlsx)
             </button>
-            <button type="button" onClick={rep.runPdf} className="border border-[#174D3F] px-4 py-2 text-xs font-semibold text-[#174D3F]">
+            <button type="button" onClick={rep.runPdf} className="border border-[#182B52] px-4 py-2 text-xs font-semibold text-[#182B52]">
               Export PDF
             </button>
           </div>
@@ -203,10 +203,10 @@ export function StaffAndAuditModule({
 
   return (
     <div className="space-y-8">
-      {notice && <div className="border border-[#C6A66B] bg-white px-4 py-3 text-sm text-[#174D3F]">{notice}</div>}
+      {notice && <div className="border border-[#D4B569] bg-white px-4 py-3 text-sm text-[#182B52]">{notice}</div>}
 
       <form onSubmit={handleSave} className="border border-[#E5E2D9] bg-white p-6 space-y-4">
-        <h2 className="font-serif-display text-2xl text-[#174D3F]">Authorize Staff Member</h2>
+        <h2 className="font-serif-display text-2xl text-[#182B52]">Authorize Staff Member</h2>
         <p className="text-xs text-[#5A625D]">
           Grant role-based access using the user&apos;s Supabase Auth User ID (UUID) and verified email address.
         </p>
@@ -231,7 +231,7 @@ export function StaffAndAuditModule({
             <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
             Active account
           </label>
-          <button type="submit" className="bg-[#174D3F] px-5 py-2 text-xs font-semibold text-[#F7F4ED]">Save Staff Access</button>
+          <button type="submit" className="bg-[#182B52] px-5 py-2 text-xs font-semibold text-[#F7F4ED]">Save Staff Access</button>
         </div>
       </form>
 
@@ -264,7 +264,7 @@ export function StaffAndAuditModule({
 
       <div className="border border-[#E5E2D9] bg-white overflow-x-auto">
         <div className="border-b border-[#E5E2D9] px-5 py-4">
-          <h3 className="font-serif-display text-2xl text-[#174D3F]">Immutable Audit Logs</h3>
+          <h3 className="font-serif-display text-2xl text-[#182B52]">Immutable Audit Logs</h3>
         </div>
         <table className="w-full text-left text-xs">
           <thead className="border-b border-[#E5E2D9] bg-[#F7F4ED] font-semibold text-[#5A625D]">
@@ -322,8 +322,8 @@ export function WebsiteContentModule({
 
   return (
     <form onSubmit={handleSave} className="border border-[#E5E2D9] bg-white p-6 space-y-5">
-      {notice && <div className="border border-[#C6A66B] bg-[#F7F4ED] px-4 py-3 text-sm text-[#174D3F]">{notice}</div>}
-      <h2 className="font-serif-display text-2xl text-[#174D3F]">Editable Website Content</h2>
+      {notice && <div className="border border-[#D4B569] bg-[#F7F4ED] px-4 py-3 text-sm text-[#182B52]">{notice}</div>}
+      <h2 className="font-serif-display text-2xl text-[#182B52]">Editable Website Content</h2>
       {(
         [
           ['heroHeadline', 'Homepage Hero Headline', 2],
@@ -349,7 +349,7 @@ export function WebsiteContentModule({
           />
         </div>
       ))}
-      <button type="submit" disabled={saving} className="bg-[#174D3F] px-6 py-2.5 text-xs font-semibold text-[#F7F4ED]">
+      <button type="submit" disabled={saving} className="bg-[#182B52] px-6 py-2.5 text-xs font-semibold text-[#F7F4ED]">
         {saving ? 'Publishing…' : 'Save & Publish Content'}
       </button>
     </form>
@@ -367,6 +367,10 @@ export function SettingsModule({
   const [notice, setNotice] = useState('');
   const [saving, setSaving] = useState(false);
 
+  useEffect(() => {
+    setForm(settings);
+  }, [settings]);
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -383,8 +387,8 @@ export function SettingsModule({
 
   return (
     <form onSubmit={handleSave} className="border border-[#E5E2D9] bg-white p-6 space-y-5">
-      {notice && <div className="border border-[#C6A66B] bg-[#F7F4ED] px-4 py-3 text-sm text-[#174D3F]">{notice}</div>}
-      <h2 className="font-serif-display text-2xl text-[#174D3F]">Official Contact Details &amp; Settings</h2>
+      {notice && <div className="border border-[#D4B569] bg-[#F7F4ED] px-4 py-3 text-sm text-[#182B52]">{notice}</div>}
+      <h2 className="font-serif-display text-2xl text-[#182B52]">Official Contact Details &amp; Settings</h2>
       <p className="text-xs text-[#5A625D]">
         Replace placeholders with your official C4 Hospitality contact details. Adding an official WhatsApp number activates direct WhatsApp enquiry buttons across the website.
       </p>
@@ -464,7 +468,7 @@ export function SettingsModule({
           className="mt-1 w-full border border-[#D9D5CA] px-3 py-2 text-xs"
         />
       </div>
-      <button type="submit" disabled={saving} className="bg-[#174D3F] px-6 py-2.5 text-xs font-semibold text-[#F7F4ED]">
+      <button type="submit" disabled={saving} className="bg-[#182B52] px-6 py-2.5 text-xs font-semibold text-[#F7F4ED]">
         {saving ? 'Saving…' : 'Save Settings'}
       </button>
     </form>

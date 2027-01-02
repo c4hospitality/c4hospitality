@@ -32,7 +32,7 @@ export function SafeImage({
       <div
         role="img"
         aria-label={alt}
-        className={`flex flex-col items-center justify-center bg-[#174D3F] text-[#C6A66B] ${className}`}
+        className={`flex flex-col items-center justify-center bg-[#182B52] text-[#D4B569] ${className}`}
       >
         <Mountain className="h-8 w-8 opacity-80" strokeWidth={1.25} />
         {fallbackTitle && (

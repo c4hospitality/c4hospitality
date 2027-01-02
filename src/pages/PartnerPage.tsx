@@ -64,9 +64,9 @@ export function PartnerPage() {
 
   return (
     <div>
-      <section className="bg-[#123C32] text-[#F7F4ED]">
+      <section className="bg-[#101D3A] text-[#F7F4ED]">
         <div className="mx-auto max-w-[1280px] px-6 py-20 lg:px-10">
-          <p className="text-xs font-medium tracking-[0.16em] text-[#C6A66B]">
+          <p className="text-xs font-medium tracking-[0.16em] text-[#D4B569]">
             For Hotel Owners
           </p>
           <h1 className="mt-3 font-serif-display text-5xl font-medium lg:text-6xl">
@@ -81,7 +81,7 @@ export function PartnerPage() {
       <section className="mx-auto max-w-[1280px] px-6 py-16 lg:px-10">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5 space-y-6">
-            <h2 className="font-serif-display text-3xl text-[#123C32]">
+            <h2 className="font-serif-display text-3xl text-[#101D3A]">
               Built for Long-Term Commercial Alignment
             </h2>
             <p className="text-sm leading-relaxed text-[#575F59]">
@@ -98,8 +98,8 @@ export function PartnerPage() {
           <div className="lg:col-span-7">
             {done ? (
               <div className="border border-[#E3DDD0] bg-white p-10">
-                <CheckCircle2 className="h-9 w-9 text-[#123C32]" strokeWidth={1.5} />
-                <h2 className="mt-4 font-serif-display text-3xl text-[#123C32]">
+                <CheckCircle2 className="h-9 w-9 text-[#101D3A]" strokeWidth={1.5} />
+                <h2 className="mt-4 font-serif-display text-3xl text-[#101D3A]">
                   Partnership Request Received
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-[#575F59]">
@@ -232,7 +232,7 @@ export function PartnerPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="bg-[#123C32] px-7 py-3 text-sm font-semibold text-[#F7F4ED] hover:bg-[#174D3F] disabled:opacity-60"
+                  className="bg-[#101D3A] px-7 py-3 text-sm font-semibold text-[#F7F4ED] hover:bg-[#182B52] disabled:opacity-60"
                 >
                   {submitting ? 'Sending Request…' : 'Submit Partnership Enquiry'}
                 </button>

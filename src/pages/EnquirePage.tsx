@@ -8,6 +8,8 @@ import { trackEvent } from '../lib/analytics';
 import {
   buildWhatsAppUrl,
   calculateNights,
+  isConfiguredContactValue,
+  toTelHref,
   validatePhone,
 } from '../utils/hospitality';
 import type { Hotel, RoomCategory, SiteSettings } from '../types/hospitality';
@@ -216,11 +218,11 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
     return (
       <section className="mx-auto max-w-[760px] px-6 py-20 lg:py-28">
         <div className="border border-[#E5E2D9] bg-white p-8 sm:p-12">
-          <CheckCircle2 className="h-10 w-10 text-[#174D3F]" strokeWidth={1.5} />
-          <p className="mt-5 font-mono text-xs text-[#8A7548]">
+          <CheckCircle2 className="h-10 w-10 text-[#182B52]" strokeWidth={1.5} />
+          <p className="mt-5 font-mono text-xs text-[#8F763B]">
             Enquiry Reference: {submittedRef}
           </p>
-          <h1 className="mt-2 font-serif-display text-4xl text-[#174D3F]">
+          <h1 className="mt-2 font-serif-display text-4xl text-[#182B52]">
             Reservation Enquiry Received
           </h1>
           <p className="mt-5 text-base leading-relaxed text-[#202622]">
@@ -230,7 +232,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
           <dl className="mt-8 grid gap-4 border-y border-[#E5E2D9] py-6 text-sm sm:grid-cols-2">
             <div>
               <dt className="text-xs text-[#5A625D]">Property</dt>
-              <dd className="mt-1 font-medium text-[#174D3F]">{selectedHotel?.name}</dd>
+              <dd className="mt-1 font-medium text-[#182B52]">{selectedHotel?.name}</dd>
             </div>
             <div>
               <dt className="text-xs text-[#5A625D]">Stay Dates</dt>
@@ -249,14 +251,14 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
             </div>
             <div>
               <dt className="text-xs text-[#5A625D]">Status</dt>
-              <dd className="mt-1 font-medium text-[#8A7548]">Request Pending Confirmation</dd>
+              <dd className="mt-1 font-medium text-[#8F763B]">Request Pending Confirmation</dd>
             </div>
           </dl>
 
           <div className="mt-8 flex flex-wrap gap-4">
             <Link
               to="/hotels"
-              className="bg-[#174D3F] px-6 py-3 text-sm font-semibold text-[#F7F4ED] hover:bg-[#123C32]"
+              className="bg-[#182B52] px-6 py-3 text-sm font-semibold text-[#F7F4ED] hover:bg-[#101D3A]"
             >
               Explore Our Hotels
             </Link>
@@ -266,7 +268,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
                 setSubmittedRef(null);
                 setSpecialRequests('');
               }}
-              className="border border-[#E5E2D9] px-6 py-3 text-sm font-semibold text-[#202622] hover:border-[#174D3F]"
+              className="border border-[#E5E2D9] px-6 py-3 text-sm font-semibold text-[#202622] hover:border-[#182B52]"
             >
               Submit Another Enquiry
             </button>
@@ -275,7 +277,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="border border-[#174D3F] px-6 py-3 text-sm font-semibold text-[#174D3F] hover:bg-[#174D3F] hover:text-[#F7F4ED]"
+                className="border border-[#182B52] px-6 py-3 text-sm font-semibold text-[#182B52] hover:bg-[#182B52] hover:text-[#F7F4ED]"
               >
                 Follow Up on WhatsApp
               </a>
@@ -288,7 +290,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
               )}?subject=${encodeURIComponent(
                 `Enquiry ${submittedRef} – ${selectedHotel?.name || 'C4 Hospitality'}`,
               )}&body=${encodeURIComponent(liveWhatsAppMessage)}`}
-              className="border border-[#C6A66B] px-6 py-3 text-sm font-semibold text-[#123C32] hover:bg-[#F7F4ED]"
+              className="border border-[#D4B569] px-6 py-3 text-sm font-semibold text-[#101D3A] hover:bg-[#F7F4ED]"
             >
               Send Copy via Email
             </a>
@@ -300,9 +302,9 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
 
   return (
     <div>
-      <section className="bg-[#123C32] text-[#F7F4ED]">
+      <section className="bg-[#101D3A] text-[#F7F4ED]">
         <div className="mx-auto max-w-[1280px] px-6 py-16 lg:px-10">
-          <p className="text-xs font-medium tracking-[0.16em] text-[#C6A66B]">
+          <p className="text-xs font-medium tracking-[0.16em] text-[#D4B569]">
             Reservation Request
           </p>
           <h1 className="mt-3 font-serif-display text-5xl font-medium lg:text-6xl">
@@ -337,7 +339,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
             )}
 
             <div>
-              <h2 className="font-serif-display text-2xl text-[#174D3F]">Guest Information</h2>
+              <h2 className="font-serif-display text-2xl text-[#182B52]">Guest Information</h2>
               <div className="mt-5 grid gap-5 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <label htmlFor="enq-name" className="block text-xs font-medium text-[#202622]">
@@ -350,7 +352,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Enter your full name"
-                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm focus:border-[#174D3F] focus:outline-none"
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm focus:border-[#182B52] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -364,7 +366,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
                     value={mobileNumber}
                     onChange={(e) => setMobileNumber(e.target.value)}
                     placeholder="e.g. +91 98XXXXXXXX"
-                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm focus:border-[#174D3F] focus:outline-none"
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm focus:border-[#182B52] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -377,7 +379,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
                     value={whatsappNumber}
                     onChange={(e) => setWhatsappNumber(e.target.value)}
                     placeholder="Same as mobile if applicable"
-                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm focus:border-[#174D3F] focus:outline-none"
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm focus:border-[#182B52] focus:outline-none"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -391,14 +393,14 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm focus:border-[#174D3F] focus:outline-none"
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm focus:border-[#182B52] focus:outline-none"
                   />
                 </div>
               </div>
             </div>
 
             <div className="border-t border-[#E5E2D9] pt-8">
-              <h2 className="font-serif-display text-2xl text-[#174D3F]">Stay Requirements</h2>
+              <h2 className="font-serif-display text-2xl text-[#182B52]">Stay Requirements</h2>
               <div className="mt-5 grid gap-5 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <label htmlFor="enq-hotel" className="block text-xs font-medium text-[#202622]">
@@ -409,7 +411,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
                     required
                     value={hotelId}
                     onChange={(e) => setHotelId(e.target.value)}
-                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm focus:border-[#174D3F] focus:outline-none"
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm focus:border-[#182B52] focus:outline-none"
                   >
                     {hotels.map((h) => (
                       <option key={h.id} value={h.id}>
@@ -429,7 +431,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
                     required
                     value={checkIn}
                     onChange={(e) => setCheckIn(e.target.value)}
-                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#174D3F] focus:outline-none"
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#182B52] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -443,7 +445,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
                     min={checkIn || undefined}
                     value={checkOut}
                     onChange={(e) => setCheckOut(e.target.value)}
-                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#174D3F] focus:outline-none"
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#182B52] focus:outline-none"
                   />
                 </div>
 
@@ -458,7 +460,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
                     max={50}
                     value={adults}
                     onChange={(e) => setAdults(Number(e.target.value))}
-                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#174D3F] focus:outline-none"
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#182B52] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -472,7 +474,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
                     max={30}
                     value={children}
                     onChange={(e) => setChildren(Number(e.target.value))}
-                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#174D3F] focus:outline-none"
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#182B52] focus:outline-none"
                   />
                 </div>
 
@@ -484,7 +486,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
                     id="enq-meal"
                     value={mealPlan}
                     onChange={(e) => setMealPlan(e.target.value)}
-                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm focus:border-[#174D3F] focus:outline-none"
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm focus:border-[#182B52] focus:outline-none"
                   >
                     <option value="To Be Confirmed">To Be Confirmed</option>
                     <option value="EP (Room Only)">EP — Room Only</option>
@@ -501,13 +503,13 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
                         Room Categories &amp; Quantities *
                       </p>
                       <p className="text-[11px] text-[#5A625D]">
-                        Total rooms selected: <strong className="tabular-nums text-[#174D3F]">{totalRooms}</strong>
+                        Total rooms selected: <strong className="tabular-nums text-[#182B52]">{totalRooms}</strong>
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={addRoomRow}
-                      className="inline-flex items-center gap-1 border border-[#174D3F] px-3 py-1.5 text-xs font-semibold text-[#174D3F] hover:bg-[#174D3F] hover:text-[#F7F4ED]"
+                      className="inline-flex items-center gap-1 border border-[#182B52] px-3 py-1.5 text-xs font-semibold text-[#182B52] hover:bg-[#182B52] hover:text-[#F7F4ED]"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       Add Room Category
@@ -525,7 +527,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
                             id={`enq-cat-${row.id}`}
                             value={row.category}
                             onChange={(e) => updateRoomRow(row.id, { category: e.target.value })}
-                            className="mt-1 w-full border border-[#D9D5CA] bg-white px-3 py-2 text-sm focus:border-[#174D3F] focus:outline-none"
+                            className="mt-1 w-full border border-[#D9D5CA] bg-white px-3 py-2 text-sm focus:border-[#182B52] focus:outline-none"
                           >
                             <option value="">Share best available options</option>
                             {availableRooms.map((r) => (
@@ -541,7 +543,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
                             value={row.category}
                             onChange={(e) => updateRoomRow(row.id, { category: e.target.value })}
                             placeholder="Optional preference (e.g. Deluxe, Family)"
-                            className="mt-1 w-full border border-[#D9D5CA] bg-white px-3 py-2 text-sm focus:border-[#174D3F] focus:outline-none"
+                            className="mt-1 w-full border border-[#D9D5CA] bg-white px-3 py-2 text-sm focus:border-[#182B52] focus:outline-none"
                           />
                         )}
                       </div>
@@ -558,7 +560,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
                           onChange={(e) =>
                             updateRoomRow(row.id, { count: Math.max(1, Number(e.target.value) || 1) })
                           }
-                          className="mt-1 w-full border border-[#D9D5CA] bg-white px-3 py-2 text-sm tabular-nums focus:border-[#174D3F] focus:outline-none"
+                          className="mt-1 w-full border border-[#D9D5CA] bg-white px-3 py-2 text-sm tabular-nums focus:border-[#182B52] focus:outline-none"
                         />
                       </div>
                       <div className="sm:col-span-1 flex justify-end">
@@ -587,7 +589,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
                     value={specialRequests}
                     onChange={(e) => setSpecialRequests(e.target.value)}
                     placeholder="Share arrival times, extra bed requirements, dietary preferences, or questions."
-                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm focus:border-[#174D3F] focus:outline-none"
+                    className="mt-1.5 w-full border border-[#D9D5CA] bg-[#F7F4ED]/50 px-3.5 py-2.5 text-sm focus:border-[#182B52] focus:outline-none"
                   />
                 </div>
               </div>
@@ -611,7 +613,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
                         source: 'enquire_form_prefill',
                       })
                     }
-                    className="inline-flex items-center justify-center gap-2 border border-[#174D3F] px-5 py-3.5 text-sm font-semibold text-[#174D3F] transition-colors hover:bg-[#174D3F] hover:text-[#F7F4ED] whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-2 border border-[#182B52] px-5 py-3.5 text-sm font-semibold text-[#182B52] transition-colors hover:bg-[#182B52] hover:text-[#F7F4ED] whitespace-nowrap"
                   >
                     <MessageCircle className="h-4 w-4" />
                     Send on WhatsApp
@@ -620,7 +622,7 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="bg-[#174D3F] px-8 py-3.5 text-sm font-semibold text-[#F7F4ED] transition-colors hover:bg-[#123C32] disabled:opacity-60 whitespace-nowrap"
+                  className="bg-[#182B52] px-8 py-3.5 text-sm font-semibold text-[#F7F4ED] transition-colors hover:bg-[#101D3A] disabled:opacity-60 whitespace-nowrap"
                 >
                   {submitting ? 'Submitting Enquiry…' : 'Submit Reservation Enquiry'}
                 </button>
@@ -629,12 +631,12 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
           </form>
 
           <aside className="lg:col-span-4 space-y-6">
-            <div className="border border-[#C6A66B]/45 bg-white p-7">
-              <h2 className="font-serif-display text-2xl text-[#174D3F]">Stay &amp; Tariff Estimate</h2>
+            <div className="border border-[#D4B569]/45 bg-white p-7">
+              <h2 className="font-serif-display text-2xl text-[#182B52]">Stay &amp; Tariff Estimate</h2>
               <dl className="mt-4 space-y-2.5 border-t border-[#E5E2D9] pt-4 text-xs">
                 <div className="flex justify-between gap-2">
                   <dt className="text-[#5A625D]">Property</dt>
-                  <dd className="font-medium text-[#174D3F] text-right">{selectedHotel?.name || '—'}</dd>
+                  <dd className="font-medium text-[#182B52] text-right">{selectedHotel?.name || '—'}</dd>
                 </div>
                 <div className="flex justify-between gap-2">
                   <dt className="text-[#5A625D]">Stay Length</dt>
@@ -667,28 +669,48 @@ export function EnquirePage({ hotels, settings }: EnquirePageProps) {
             </div>
 
             <div className="border border-[#E5E2D9] bg-white p-7">
-              <h2 className="font-serif-display text-2xl text-[#174D3F]">How Our Enquiry Process Works</h2>
+              <h2 className="font-serif-display text-2xl text-[#182B52]">How Our Enquiry Process Works</h2>
               <ol className="mt-5 space-y-4 text-sm text-[#5A625D]">
                 <li>
-                  <span className="font-mono text-xs text-[#8A7548]">01.</span> Submit your preferred property, dates, and guest count.
+                  <span className="font-mono text-xs text-[#8F763B]">01.</span> Submit your preferred property, dates, and guest count.
                 </li>
                 <li>
-                  <span className="font-mono text-xs text-[#8A7548]">02.</span> Receive a unique enquiry reference number immediately.
+                  <span className="font-mono text-xs text-[#8F763B]">02.</span> Receive a unique enquiry reference number immediately.
                 </li>
                 <li>
-                  <span className="font-mono text-xs text-[#8A7548]">03.</span> Our reservation team checks live availability and prepares your quotation.
+                  <span className="font-mono text-xs text-[#8F763B]">03.</span> Our reservation team checks live availability and prepares your quotation.
                 </li>
                 <li>
-                  <span className="font-mono text-xs text-[#8A7548]">04.</span> Once confirmed, you receive an official C4 Hospitality booking voucher.
+                  <span className="font-mono text-xs text-[#8F763B]">04.</span> Once confirmed, you receive an official C4 Hospitality booking voucher.
                 </li>
               </ol>
             </div>
 
-            <div className="border border-[#E5E2D9] bg-[#174D3F] p-7 text-[#F7F4ED]">
-              <h3 className="font-serif-display text-2xl text-[#C6A66B]">Reservation Desk</h3>
-              <p className="mt-3 text-sm text-[#F7F4ED]/80">Phone: {settings.phone}</p>
-              <p className="mt-1.5 text-sm text-[#F7F4ED]/80">Email: {settings.email}</p>
-              <p className="mt-3 text-xs text-[#F7F4ED]/60">{settings.businessHours}</p>
+            <div className="border border-[#E5E2D9] bg-[#182B52] p-7 text-[#F7F4ED]">
+              <h3 className="font-serif-display text-2xl text-[#D4B569]">Reservation Desk</h3>
+              {isConfiguredContactValue(settings.phone) && (
+                <p className="mt-3 text-sm text-[#F7F4ED]/80">
+                  Phone:{' '}
+                  {toTelHref(settings.phone) ? (
+                    <a href={toTelHref(settings.phone)!} className="hover:text-[#D4B569]">
+                      {settings.phone}
+                    </a>
+                  ) : (
+                    settings.phone
+                  )}
+                </p>
+              )}
+              {isConfiguredContactValue(settings.email) && (
+                <p className="mt-1.5 text-sm text-[#F7F4ED]/80">
+                  Email:{' '}
+                  <a href={`mailto:${settings.email.trim()}`} className="hover:text-[#D4B569]">
+                    {settings.email}
+                  </a>
+                </p>
+              )}
+              {isConfiguredContactValue(settings.businessHours) && (
+                <p className="mt-3 text-xs text-[#F7F4ED]/60">{settings.businessHours}</p>
+              )}
             </div>
           </aside>
         </div>

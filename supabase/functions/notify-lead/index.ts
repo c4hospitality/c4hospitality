@@ -113,8 +113,8 @@ function buildEmailHtml(
 ): string {
   return `
     <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;border:1px solid #e3ddd0;background:#ffffff;">
-      <div style="background:#123C32;color:#C6A66B;padding:22px 26px;">
-        <div style="font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#C6A66B;margin-bottom:6px;">${escapeHtml(badge)}</div>
+      <div style="background:#101D3A;color:#D4B569;padding:22px 26px;">
+        <div style="font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#D4B569;margin-bottom:6px;">${escapeHtml(badge)}</div>
         <h1 style="margin:0;font-family:Georgia,serif;font-size:22px;font-weight:500;color:#F7F4ED;">${escapeHtml(heading)}</h1>
       </div>
       <div style="padding:20px 26px;">

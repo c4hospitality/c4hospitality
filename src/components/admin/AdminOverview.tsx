@@ -85,9 +85,9 @@ export function AdminOverview({
   return (
     <div className="space-y-8">
       {isAdmin && hotels.length === 0 && (
-        <div className="flex flex-col justify-between gap-4 border border-[#C6A66B] bg-white p-6 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-4 border border-[#D4B569] bg-white p-6 sm:flex-row sm:items-center">
           <div>
-            <h2 className="font-serif-display text-2xl text-[#174D3F]">
+            <h2 className="font-serif-display text-2xl text-[#182B52]">
               Initialize Your Hotel Portfolio
             </h2>
             <p className="mt-1 text-sm text-[#5A625D]">
@@ -98,7 +98,7 @@ export function AdminOverview({
             type="button"
             disabled={initializing}
             onClick={onInitializePortfolio}
-            className="bg-[#174D3F] px-5 py-2.5 text-xs font-semibold text-[#F7F4ED] hover:bg-[#123C32] disabled:opacity-60 whitespace-nowrap"
+            className="bg-[#182B52] px-5 py-2.5 text-xs font-semibold text-[#F7F4ED] hover:bg-[#101D3A] disabled:opacity-60 whitespace-nowrap"
           >
             {initializing ? 'Initializing…' : 'Initialize 3 Hotels'}
           </button>
@@ -112,10 +112,10 @@ export function AdminOverview({
             key={kpi.label}
             type="button"
             onClick={kpi.onClick}
-            className="border border-[#E5E2D9] bg-white p-5 text-left transition-colors hover:border-[#174D3F]"
+            className="border border-[#E5E2D9] bg-white p-5 text-left transition-colors hover:border-[#182B52]"
           >
             <p className="text-xs text-[#5A625D]">{kpi.label}</p>
-            <p className="mt-2 font-mono text-2xl font-medium text-[#174D3F] tabular-nums">
+            <p className="mt-2 font-mono text-2xl font-medium text-[#182B52] tabular-nums">
               {kpi.value}
             </p>
           </button>
@@ -125,7 +125,7 @@ export function AdminOverview({
       {/* Hotel-wise performance chart + table */}
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7 border border-[#E5E2D9] bg-white p-6">
-          <h2 className="font-serif-display text-2xl text-[#174D3F]">
+          <h2 className="font-serif-display text-2xl text-[#182B52]">
             Hotel-Wise Booking Performance
           </h2>
           <p className="mt-1 text-xs text-[#5A625D]">
@@ -143,8 +143,8 @@ export function AdminOverview({
                   <XAxis dataKey="hotel" tick={{ fontSize: 11, fill: '#5A625D' }} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#5A625D' }} />
                   <Tooltip />
-                  <Bar dataKey="enquiries" name="Enquiries" fill="#C6A66B" />
-                  <Bar dataKey="bookings" name="Bookings" fill="#174D3F" />
+                  <Bar dataKey="enquiries" name="Enquiries" fill="#D4B569" />
+                  <Bar dataKey="bookings" name="Bookings" fill="#182B52" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -152,7 +152,7 @@ export function AdminOverview({
         </div>
 
         <div className="lg:col-span-5 border border-[#E5E2D9] bg-white p-6">
-          <h2 className="font-serif-display text-2xl text-[#174D3F]">Recent Enquiries</h2>
+          <h2 className="font-serif-display text-2xl text-[#182B52]">Recent Enquiries</h2>
           {enquiries.length === 0 ? (
             <p className="py-10 text-sm text-[#5A625D]">
               No enquiries received yet. Enquiries submitted from the public website will appear here in real time.
@@ -168,7 +168,7 @@ export function AdminOverview({
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="font-mono text-[11px] text-[#8A7548]">{enq.referenceNumber}</p>
+                    <p className="font-mono text-[11px] text-[#8F763B]">{enq.referenceNumber}</p>
                     <p className="text-[#5A625D]">{enq.status}</p>
                   </div>
                 </div>
@@ -178,7 +178,7 @@ export function AdminOverview({
           <button
             type="button"
             onClick={() => onNavigate('enquiries')}
-            className="mt-4 text-xs font-semibold text-[#174D3F] border-b border-[#C6A66B] pb-0.5"
+            className="mt-4 text-xs font-semibold text-[#182B52] border-b border-[#D4B569] pb-0.5"
           >
             Manage All Enquiries
           </button>
@@ -199,7 +199,7 @@ export function AdminOverview({
           <tbody className="divide-y divide-[#E5E2D9]">
             {hotelPerformance.map((row) => (
               <tr key={row.hotel} className="hover:bg-[#F7F4ED]/60">
-                <td className="px-5 py-3 font-medium text-[#174D3F]">{row.hotel}</td>
+                <td className="px-5 py-3 font-medium text-[#182B52]">{row.hotel}</td>
                 <td className="px-5 py-3 text-right font-mono tabular-nums">{row.enquiries}</td>
                 <td className="px-5 py-3 text-right font-mono tabular-nums">{row.bookings}</td>
                 <td className="px-5 py-3 text-right font-mono tabular-nums">{formatCurrency(row.value)}</td>

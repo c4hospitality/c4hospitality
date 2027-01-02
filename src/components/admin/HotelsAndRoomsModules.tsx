@@ -127,7 +127,7 @@ export function HotelManagementModule({
 
   return (
     <div className="space-y-6">
-      {notice && <div className="border border-[#C6A66B] bg-white px-4 py-3 text-sm text-[#174D3F]">{notice}</div>}
+      {notice && <div className="border border-[#D4B569] bg-white px-4 py-3 text-sm text-[#182B52]">{notice}</div>}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-[#5A625D]">
@@ -139,7 +139,7 @@ export function HotelManagementModule({
               <button
                 type="button"
                 onClick={onInitializePortfolio}
-                className="border border-[#174D3F] px-4 py-2 text-xs font-semibold text-[#174D3F]"
+                className="border border-[#182B52] px-4 py-2 text-xs font-semibold text-[#182B52]"
               >
                 Initialize 3 Default Hotels
               </button>
@@ -147,7 +147,7 @@ export function HotelManagementModule({
             <button
               type="button"
               onClick={() => openEdit()}
-              className="bg-[#174D3F] px-4 py-2 text-xs font-semibold text-[#F7F4ED]"
+              className="bg-[#182B52] px-4 py-2 text-xs font-semibold text-[#F7F4ED]"
             >
               Add New Hotel
             </button>
@@ -156,8 +156,8 @@ export function HotelManagementModule({
       </div>
 
       {editing && (
-        <form onSubmit={handleSave} className="border border-[#174D3F] bg-white p-6 space-y-4">
-          <h2 className="font-serif-display text-2xl text-[#174D3F]">
+        <form onSubmit={handleSave} className="border border-[#182B52] bg-white p-6 space-y-4">
+          <h2 className="font-serif-display text-2xl text-[#182B52]">
             {editing.id ? `Edit ${editing.name}` : 'Add Hotel Property'}
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -172,7 +172,7 @@ export function HotelManagementModule({
             <input type="number" placeholder="Display Order" value={editing.displayOrder ?? 1} onChange={(e) => setEditing({ ...editing, displayOrder: Number(e.target.value) })} className="border border-[#D9D5CA] px-3 py-2 text-xs tabular-nums" />
             <div className="sm:col-span-2 flex flex-wrap gap-2 items-center">
               <input placeholder="Cover Image URL" value={editing.coverImage || ''} onChange={(e) => setEditing({ ...editing, coverImage: e.target.value })} className="flex-1 min-w-[200px] border border-[#D9D5CA] px-3 py-2 text-xs" />
-              <label className="cursor-pointer border border-[#174D3F] px-3 py-2 text-xs font-semibold text-[#174D3F] hover:bg-[#F7F4ED]">
+              <label className="cursor-pointer border border-[#182B52] px-3 py-2 text-xs font-semibold text-[#182B52] hover:bg-[#F7F4ED]">
                 {uploading ? 'Uploading…' : 'Upload Cover'}
                 <input
                   type="file"
@@ -211,7 +211,7 @@ export function HotelManagementModule({
           <div>
             <div className="flex items-center justify-between">
               <label className="block text-[11px] text-[#5A625D]">Gallery Image URLs (one per line)</label>
-              <label className="cursor-pointer text-[11px] font-semibold text-[#174D3F] hover:underline">
+              <label className="cursor-pointer text-[11px] font-semibold text-[#182B52] hover:underline">
                 {uploading ? 'Uploading…' : '+ Upload Gallery Image'}
                 <input
                   type="file"
@@ -229,7 +229,7 @@ export function HotelManagementModule({
             <textarea rows={3} value={galleryText} onChange={(e) => setGalleryText(e.target.value)} className="mt-1 w-full border border-[#D9D5CA] px-3 py-2 text-xs font-mono" />
           </div>
           <div className="flex gap-3">
-            <button type="submit" disabled={saving} className="bg-[#174D3F] px-6 py-2 text-xs font-semibold text-[#F7F4ED]">
+            <button type="submit" disabled={saving} className="bg-[#182B52] px-6 py-2 text-xs font-semibold text-[#F7F4ED]">
               {saving ? 'Saving…' : 'Save Hotel'}
             </button>
             <button type="button" onClick={() => setEditing(null)} className="border border-[#E5E2D9] px-5 py-2 text-xs">
@@ -253,14 +253,14 @@ export function HotelManagementModule({
           <tbody className="divide-y divide-[#E5E2D9]">
             {hotels.map((h) => (
               <tr key={h.id}>
-                <td className="px-4 py-3 font-medium text-[#174D3F]">{h.name}</td>
+                <td className="px-4 py-3 font-medium text-[#182B52]">{h.name}</td>
                 <td className="px-4 py-3">{h.location}</td>
                 <td className="px-4 py-3 font-mono text-[#5A625D]">{h.slug}</td>
                 <td className="px-4 py-3">{h.isActive ? 'Active' : 'Inactive'}</td>
                 <td className="px-4 py-3 text-right space-x-3 whitespace-nowrap">
                   {isAdmin && (
                     <>
-                      <button type="button" onClick={() => openEdit(h)} className="font-semibold text-[#174D3F] hover:underline">
+                      <button type="button" onClick={() => openEdit(h)} className="font-semibold text-[#182B52] hover:underline">
                         Edit
                       </button>
                       <button
@@ -344,7 +344,7 @@ export function RoomManagementModule({
 
   return (
     <div className="space-y-6">
-      {notice && <div className="border border-[#C6A66B] bg-white px-4 py-3 text-sm text-[#174D3F]">{notice}</div>}
+      {notice && <div className="border border-[#D4B569] bg-white px-4 py-3 text-sm text-[#182B52]">{notice}</div>}
       <div className="flex justify-between items-center">
         <p className="text-sm text-[#5A625D]">Define verified room types, capacities, and amenities per hotel.</p>
         {isAdmin && (
@@ -364,7 +364,7 @@ export function RoomManagementModule({
               setAmenitiesText('');
               setImagesText('');
             }}
-            className="bg-[#174D3F] px-4 py-2 text-xs font-semibold text-[#F7F4ED]"
+            className="bg-[#182B52] px-4 py-2 text-xs font-semibold text-[#F7F4ED]"
           >
             Add Room Category
           </button>
@@ -372,7 +372,7 @@ export function RoomManagementModule({
       </div>
 
       {editing && (
-        <form onSubmit={handleSave} className="border border-[#174D3F] bg-white p-6 space-y-4">
+        <form onSubmit={handleSave} className="border border-[#182B52] bg-white p-6 space-y-4">
           <div className="grid gap-4 sm:grid-cols-3">
             <select required value={editing.hotelId || ''} onChange={(e) => setEditing({ ...editing, hotelId: e.target.value })} className="border border-[#D9D5CA] px-3 py-2 text-xs">
               {hotels.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
@@ -399,7 +399,7 @@ export function RoomManagementModule({
           <div>
             <div className="flex items-center justify-between">
               <label className="block text-[11px] text-[#5A625D]">Room image URLs (one per line)</label>
-              <label className="cursor-pointer text-[11px] font-semibold text-[#174D3F] hover:underline">
+              <label className="cursor-pointer text-[11px] font-semibold text-[#182B52] hover:underline">
                 {uploading ? 'Uploading…' : '+ Upload Room Photo'}
                 <input
                   type="file"
@@ -421,7 +421,7 @@ export function RoomManagementModule({
             <label className="flex items-center gap-2"><input type="checkbox" checked={editing.isActive ?? true} onChange={(e) => setEditing({ ...editing, isActive: e.target.checked })} /> Visible on hotel page</label>
           </div>
           <div className="flex gap-3">
-            <button type="submit" className="bg-[#174D3F] px-5 py-2 text-xs font-semibold text-[#F7F4ED]">Save Room</button>
+            <button type="submit" className="bg-[#182B52] px-5 py-2 text-xs font-semibold text-[#F7F4ED]">Save Room</button>
             <button type="button" onClick={() => setEditing(null)} className="border border-[#E5E2D9] px-5 py-2 text-xs">Cancel</button>
           </div>
         </form>
@@ -447,7 +447,7 @@ export function RoomManagementModule({
               rooms.map((r) => (
                 <tr key={r.id}>
                   <td className="px-4 py-3">{hotels.find((h) => h.id === r.hotelId)?.name || r.hotelId}</td>
-                  <td className="px-4 py-3 font-medium text-[#174D3F]">{r.name}</td>
+                  <td className="px-4 py-3 font-medium text-[#182B52]">{r.name}</td>
                   <td className="px-4 py-3 text-right font-mono tabular-nums">{r.totalInventory}</td>
                   <td className="px-4 py-3 text-right tabular-nums">{r.maxOccupancy} ({r.adultCapacity}A / {r.childCapacity}C)</td>
                   <td className="px-4 py-3">{r.extraBedAvailable ? 'Yes' : 'No'}</td>
@@ -455,7 +455,7 @@ export function RoomManagementModule({
                   <td className="px-4 py-3 text-right space-x-3">
                     {isAdmin && (
                       <>
-                        <button type="button" onClick={() => { setEditing(r); setAmenitiesText((r.amenities || []).join(', ')); setImagesText((r.images || []).join('\n')); }} className="font-semibold text-[#174D3F]">Edit</button>
+                        <button type="button" onClick={() => { setEditing(r); setAmenitiesText((r.amenities || []).join(', ')); setImagesText((r.images || []).join('\n')); }} className="font-semibold text-[#182B52]">Edit</button>
                         <button type="button" onClick={async () => { if (!window.confirm(`Delete ${r.name}?`)) return; await deleteRoomCategory(r.id, r.name); await onRefresh(); }} className="text-[#9B2C2C]">Delete</button>
                       </>
                     )}
@@ -515,9 +515,9 @@ export function RoomInventoryModule({
 
   return (
     <div className="space-y-6">
-      {notice && <div className="border border-[#C6A66B] bg-white px-4 py-3 text-sm text-[#174D3F]">{notice}</div>}
+      {notice && <div className="border border-[#D4B569] bg-white px-4 py-3 text-sm text-[#182B52]">{notice}</div>}
       <form onSubmit={handleSave} className="border border-[#E5E2D9] bg-white p-6 space-y-4">
-        <h2 className="font-serif-display text-2xl text-[#174D3F]">Update Date-Wise Room Inventory</h2>
+        <h2 className="font-serif-display text-2xl text-[#182B52]">Update Date-Wise Room Inventory</h2>
         <div className="grid gap-4 sm:grid-cols-5">
           <select value={hotelId} onChange={(e) => { setHotelId(e.target.value); setRoomCategoryId(''); }} className="border border-[#D9D5CA] px-3 py-2 text-xs">
             {hotels.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
@@ -536,7 +536,7 @@ export function RoomInventoryModule({
         </div>
         <div className="flex gap-3">
           <input placeholder="Operational remarks (optional)" value={remarks} onChange={(e) => setRemarks(e.target.value)} className="flex-1 border border-[#D9D5CA] px-3 py-2 text-xs" />
-          <button type="submit" className="bg-[#174D3F] px-5 py-2 text-xs font-semibold text-[#F7F4ED]">Save Allocation</button>
+          <button type="submit" className="bg-[#182B52] px-5 py-2 text-xs font-semibold text-[#F7F4ED]">Save Allocation</button>
         </div>
       </form>
 
@@ -564,7 +564,7 @@ export function RoomInventoryModule({
                   <td className="px-4 py-3">{inv.roomCategoryName || inv.roomCategoryId}</td>
                   <td className="px-4 py-3 text-right font-mono tabular-nums">{inv.totalRooms}</td>
                   <td className="px-4 py-3 text-right font-mono tabular-nums">{inv.blockedRooms}</td>
-                  <td className="px-4 py-3 text-right font-mono tabular-nums font-semibold text-[#174D3F]">{Math.max(0, inv.totalRooms - inv.blockedRooms)}</td>
+                  <td className="px-4 py-3 text-right font-mono tabular-nums font-semibold text-[#182B52]">{Math.max(0, inv.totalRooms - inv.blockedRooms)}</td>
                   <td className="px-4 py-3 text-[#5A625D]">{inv.remarks || '—'}</td>
                 </tr>
               ))

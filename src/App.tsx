@@ -41,12 +41,12 @@ function RouteLoader({ dark = false }: { dark?: boolean }) {
   return (
     <div
       className={`flex min-h-[55vh] flex-col items-center justify-center px-6 py-20 text-center ${
-        dark ? 'min-h-screen bg-[#123C32] text-[#F7F4ED]' : 'bg-[#F7F4ED] text-[#123C32]'
+        dark ? 'min-h-screen bg-[#101D3A] text-[#F7F4ED]' : 'bg-[#F7F4ED] text-[#101D3A]'
       }`}
     >
       <span
         className={`h-8 w-8 animate-spin rounded-full border-2 border-t-transparent ${
-          dark ? 'border-[#C6A66B]' : 'border-[#123C32]'
+          dark ? 'border-[#D4B569]' : 'border-[#101D3A]'
         }`}
         aria-hidden="true"
       />

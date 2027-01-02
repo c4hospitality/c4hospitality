@@ -61,9 +61,9 @@ export function ServicesPage({ content }: { content: SitePageContent }) {
 
   return (
     <div>
-      <section className="bg-[#123C32] text-[#F7F4ED]">
+      <section className="bg-[#101D3A] text-[#F7F4ED]">
         <div className="mx-auto max-w-[1280px] px-6 py-20 lg:px-10">
-          <p className="text-xs font-medium tracking-[0.16em] text-[#C6A66B]">
+          <p className="text-xs font-medium tracking-[0.16em] text-[#D4B569]">
             Capabilities
           </p>
           <h1 className="mt-3 font-serif-display text-5xl font-medium lg:text-6xl">
@@ -80,10 +80,10 @@ export function ServicesPage({ content }: { content: SitePageContent }) {
           {SERVICES.map((svc) => (
             <div key={svc.num} className="grid gap-6 py-12 lg:grid-cols-12">
               <div className="lg:col-span-2">
-                <span className="font-mono text-sm text-[#8A7548] tabular-nums">{svc.num}.</span>
+                <span className="font-mono text-sm text-[#8F763B] tabular-nums">{svc.num}.</span>
               </div>
               <div className="lg:col-span-5">
-                <h2 className="font-serif-display text-3xl text-[#174D3F] lg:text-4xl">
+                <h2 className="font-serif-display text-3xl text-[#182B52] lg:text-4xl">
                   {svc.title}
                 </h2>
               </div>
@@ -101,7 +101,7 @@ export function ServicesPage({ content }: { content: SitePageContent }) {
 
         <div className="mt-16 flex flex-col justify-between gap-6 border border-[#E5E2D9] bg-white p-8 lg:flex-row lg:items-center lg:p-12">
           <div>
-            <h2 className="font-serif-display text-3xl text-[#174D3F]">
+            <h2 className="font-serif-display text-3xl text-[#182B52]">
               Interested in Representation for Your Hotel?
             </h2>
             <p className="mt-2 text-sm text-[#5A625D]">
@@ -110,7 +110,7 @@ export function ServicesPage({ content }: { content: SitePageContent }) {
           </div>
           <Link
             to="/partner"
-            className="bg-[#174D3F] px-6 py-3.5 text-sm font-semibold text-[#F7F4ED] hover:bg-[#123C32] whitespace-nowrap"
+            className="bg-[#182B52] px-6 py-3.5 text-sm font-semibold text-[#F7F4ED] hover:bg-[#101D3A] whitespace-nowrap"
           >
             Partner With Us
           </Link>

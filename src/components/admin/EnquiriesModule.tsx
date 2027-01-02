@@ -222,7 +222,7 @@ export function EnquiriesModule({
   return (
     <div className="space-y-6">
       {notice && (
-        <div className="border border-[#C6A66B] bg-white px-4 py-3 text-sm text-[#174D3F]">
+        <div className="border border-[#D4B569] bg-white px-4 py-3 text-sm text-[#182B52]">
           {notice}
         </div>
       )}
@@ -295,7 +295,7 @@ export function EnquiriesModule({
             ) : (
               filtered.map((enq) => (
                 <tr key={enq.id} className="hover:bg-[#F7F4ED]/60">
-                  <td className="px-4 py-3 font-mono text-[#174D3F]">{enq.referenceNumber}</td>
+                  <td className="px-4 py-3 font-mono text-[#182B52]">{enq.referenceNumber}</td>
                   <td className="px-4 py-3 tabular-nums text-[#5A625D]">{formatTimestamp(enq.createdAt)}</td>
                   <td className="px-4 py-3 font-medium">{enq.customerName}</td>
                   <td className="px-4 py-3 tabular-nums">{enq.mobileNumber}</td>
@@ -306,7 +306,7 @@ export function EnquiriesModule({
                   <td className="px-4 py-3 text-right tabular-nums">
                     {enq.rooms}R · {enq.adults}A/{enq.children}C
                   </td>
-                  <td className="px-4 py-3 font-medium text-[#174D3F]">{enq.status}</td>
+                  <td className="px-4 py-3 font-medium text-[#182B52]">{enq.status}</td>
                   <td className="px-4 py-3 text-[#5A625D]">
                     {enq.assignedStaffName || 'Unassigned'}
                     {enq.followUpDate ? ` · ${enq.followUpDate}` : ''}
@@ -315,7 +315,7 @@ export function EnquiriesModule({
                     <button
                       type="button"
                       onClick={() => openEnquiry(enq)}
-                      className="font-semibold text-[#174D3F] hover:underline"
+                      className="font-semibold text-[#182B52] hover:underline"
                     >
                       Manage
                     </button>
@@ -338,11 +338,11 @@ export function EnquiriesModule({
 
       {/* Selected Enquiry Drawer/Panel */}
       {selected && (
-        <div className="border border-[#174D3F] bg-white p-6 space-y-6">
+        <div className="border border-[#182B52] bg-white p-6 space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E5E2D9] pb-4">
             <div>
-              <p className="font-mono text-xs text-[#8A7548]">{selected.referenceNumber}</p>
-              <h2 className="font-serif-display text-3xl text-[#174D3F]">{selected.customerName}</h2>
+              <p className="font-mono text-xs text-[#8F763B]">{selected.referenceNumber}</p>
+              <h2 className="font-serif-display text-3xl text-[#182B52]">{selected.customerName}</h2>
               <p className="mt-1 text-xs text-[#5A625D]">
                 {selected.hotelName} · {selected.checkIn} to {selected.checkOut} · {selected.rooms} room(s) · {selected.adults} adults · {selected.children} children
               </p>
@@ -363,7 +363,7 @@ export function EnquiriesModule({
                   )!}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="border border-[#174D3F] px-3 py-2 text-xs font-semibold text-[#174D3F]"
+                  className="border border-[#182B52] px-3 py-2 text-xs font-semibold text-[#182B52]"
                 >
                   WhatsApp Guest
                 </a>
@@ -372,7 +372,7 @@ export function EnquiriesModule({
                 <button
                   type="button"
                   onClick={() => setConverting((prev) => !prev)}
-                  className="bg-[#C6A66B] px-4 py-2 text-xs font-semibold text-[#123C32]"
+                  className="bg-[#D4B569] px-4 py-2 text-xs font-semibold text-[#101D3A]"
                 >
                   Convert to Booking
                 </button>
@@ -394,13 +394,13 @@ export function EnquiriesModule({
           )}
 
           {converting && (
-            <div className="border border-[#C6A66B] bg-[#F7F4ED] p-5 space-y-4">
+            <div className="border border-[#D4B569] bg-[#F7F4ED] p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-serif-display text-2xl text-[#174D3F]">Convert Enquiry to Booking</h3>
+                <h3 className="font-serif-display text-2xl text-[#182B52]">Convert Enquiry to Booking</h3>
                 <button
                   type="button"
                   onClick={handleEstimateConversionTariff}
-                  className="border border-[#174D3F] bg-white px-3 py-1.5 text-xs font-semibold text-[#174D3F]"
+                  className="border border-[#182B52] bg-white px-3 py-1.5 text-xs font-semibold text-[#182B52]"
                 >
                   Estimate From B2B Rate
                 </button>
@@ -459,7 +459,7 @@ export function EnquiriesModule({
                 type="button"
                 disabled={saving || !convertRoomId}
                 onClick={handleConvert}
-                className="bg-[#174D3F] px-5 py-2.5 text-xs font-semibold text-[#F7F4ED] disabled:opacity-50"
+                className="bg-[#182B52] px-5 py-2.5 text-xs font-semibold text-[#F7F4ED] disabled:opacity-50"
               >
                 {saving ? 'Converting…' : 'Confirm & Lock Inventory'}
               </button>
@@ -468,7 +468,7 @@ export function EnquiriesModule({
 
           <div className="grid gap-6 lg:grid-cols-2">
             <div className="space-y-4">
-              <h3 className="font-serif-display text-xl text-[#174D3F]">Update Enquiry</h3>
+              <h3 className="font-serif-display text-xl text-[#182B52]">Update Enquiry</h3>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-medium">Status</label>
@@ -521,14 +521,14 @@ export function EnquiriesModule({
                 type="button"
                 disabled={saving}
                 onClick={handleSaveChanges}
-                className="bg-[#174D3F] px-5 py-2 text-xs font-semibold text-[#F7F4ED]"
+                className="bg-[#182B52] px-5 py-2 text-xs font-semibold text-[#F7F4ED]"
               >
                 Save Changes
               </button>
             </div>
 
             <div className="space-y-4">
-              <h3 className="font-serif-display text-xl text-[#174D3F]">Internal Notes</h3>
+              <h3 className="font-serif-display text-xl text-[#182B52]">Internal Notes</h3>
               <div className="flex gap-2">
                 <input
                   type="text"
@@ -541,7 +541,7 @@ export function EnquiriesModule({
                   type="button"
                   disabled={saving || !noteText.trim()}
                   onClick={handleAddNote}
-                  className="border border-[#174D3F] px-4 py-2 text-xs font-semibold text-[#174D3F]"
+                  className="border border-[#182B52] px-4 py-2 text-xs font-semibold text-[#182B52]"
                 >
                   Add
                 </button>

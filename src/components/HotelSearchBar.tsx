@@ -61,7 +61,7 @@ export function HotelSearchBar({
         onSubmit={handleSubmit}
         role="search"
         aria-label="Search hotels"
-        className="flex w-full overflow-hidden rounded-md border border-[#F7F4ED]/20 bg-[#F7F4ED]/15 focus-within:border-[#C6A66B]"
+        className="flex w-full overflow-hidden rounded-md border border-[#F7F4ED]/20 bg-[#F7F4ED]/15 focus-within:border-[#D4B569]"
       >
         <input
           type="text"
@@ -92,7 +92,7 @@ export function HotelSearchBar({
         <button
           type="submit"
           aria-label="Search hotels"
-          className={`flex shrink-0 items-center justify-center bg-[#C6A66B] text-[#123C32] transition-colors hover:bg-[#e5cf9d] ${
+          className={`flex shrink-0 items-center justify-center bg-[#D4B569] text-[#101D3A] transition-colors hover:bg-[#e5cf9d] ${
             compact ? 'w-10' : 'w-12'
           }`}
         >
@@ -123,7 +123,7 @@ export function HotelSearchBar({
                     }}
                     className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F7F4ED]"
                   >
-                    <span className="font-serif-display text-lg font-medium text-[#174D3F]">
+                    <span className="font-serif-display text-lg font-medium text-[#182B52]">
                       {h.name}
                     </span>
                     <span className="text-xs text-[#5A625D] whitespace-nowrap">

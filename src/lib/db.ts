@@ -309,6 +309,44 @@ export async function fetchPublicTestimonials(): Promise<Testimonial[]> {
   }
 }
 
+function mapSiteSettingsRow(
+  data: Record<string, unknown>,
+  includeAdminFields = false,
+): SiteSettings {
+  const str = (key: string, fallback = '') => {
+    const val = data[key];
+    return typeof val === 'string' && val.trim().length > 0 ? val.trim() : fallback;
+  };
+  return {
+    companyName: str('company_name', DEFAULT_SITE_SETTINGS.companyName),
+    tagline: str('tagline', DEFAULT_SITE_SETTINGS.tagline),
+    supportingLine: str('supporting_line', DEFAULT_SITE_SETTINGS.supportingLine),
+    phone: str('phone', DEFAULT_SITE_SETTINGS.phone),
+    whatsappNumber: str('whatsapp_number', DEFAULT_SITE_SETTINGS.whatsappNumber),
+    email: str('email', DEFAULT_SITE_SETTINGS.email),
+    officeAddress: str('office_address', DEFAULT_SITE_SETTINGS.officeAddress),
+    businessHours: str('business_hours', DEFAULT_SITE_SETTINGS.businessHours),
+    instagramUrl: str('instagram_url', ''),
+    facebookUrl: str('facebook_url', ''),
+    linkedinUrl: str('linkedin_url', ''),
+    notificationEmail: includeAdminFields
+      ? str('notification_email', DEFAULT_SITE_SETTINGS.notificationEmail)
+      : '',
+    bookingPolicySummary: str('booking_policy_summary', DEFAULT_SITE_SETTINGS.bookingPolicySummary),
+    cancellationPolicySummary: str(
+      'cancellation_policy_summary',
+      DEFAULT_SITE_SETTINGS.cancellationPolicySummary ?? '',
+    ),
+    paymentTermsSummary: str(
+      'payment_terms_summary',
+      DEFAULT_SITE_SETTINGS.paymentTermsSummary ?? '',
+    ),
+    defaultCommissionPercent: includeAdminFields && data.default_commission_percent !== undefined && data.default_commission_percent !== null
+      ? Number(data.default_commission_percent)
+      : DEFAULT_SITE_SETTINGS.defaultCommissionPercent,
+  };
+}
+
 export async function fetchSiteSettings(): Promise<SiteSettings> {
   if (!supabase) return DEFAULT_SITE_SETTINGS;
   try {
@@ -316,27 +354,38 @@ export async function fetchSiteSettings(): Promise<SiteSettings> {
       .from('public_company_settings')
       .select('*')
       .maybeSingle();
-    if (error || !data) return DEFAULT_SITE_SETTINGS;
-    return {
-      companyName: data.company_name || DEFAULT_SITE_SETTINGS.companyName,
-      tagline: data.tagline || DEFAULT_SITE_SETTINGS.tagline,
-      supportingLine: data.supporting_line || DEFAULT_SITE_SETTINGS.supportingLine,
-      phone: data.phone || DEFAULT_SITE_SETTINGS.phone,
-      whatsappNumber: data.whatsapp_number || DEFAULT_SITE_SETTINGS.whatsappNumber,
-      email: data.email || DEFAULT_SITE_SETTINGS.email,
-      officeAddress: data.office_address || DEFAULT_SITE_SETTINGS.officeAddress,
-      businessHours: data.business_hours || DEFAULT_SITE_SETTINGS.businessHours,
-      instagramUrl: data.instagram_url || '',
-      facebookUrl: data.facebook_url || '',
-      linkedinUrl: data.linkedin_url || '',
-      notificationEmail: '',
-      bookingPolicySummary: data.booking_policy_summary || DEFAULT_SITE_SETTINGS.bookingPolicySummary,
-      cancellationPolicySummary:
-        data.cancellation_policy_summary || DEFAULT_SITE_SETTINGS.cancellationPolicySummary,
-      paymentTermsSummary: data.payment_terms_summary || DEFAULT_SITE_SETTINGS.paymentTermsSummary,
-    };
+    if (!error && data) {
+      return mapSiteSettingsRow(data as Record<string, unknown>, false);
+    }
+
+    // Fallback to safe SECURITY DEFINER RPC (works even if the view uses security_invoker = true)
+    const { data: rpcData, error: rpcError } = await supabase.rpc('get_public_company_settings');
+    const row = Array.isArray(rpcData) ? rpcData[0] : rpcData;
+    if (!rpcError && row) {
+      return mapSiteSettingsRow(row as Record<string, unknown>, false);
+    }
+
+    return DEFAULT_SITE_SETTINGS;
   } catch {
     return DEFAULT_SITE_SETTINGS;
+  }
+}
+
+export async function fetchAdminSiteSettings(): Promise<SiteSettings> {
+  if (!supabase) return DEFAULT_SITE_SETTINGS;
+  try {
+    const { data, error } = await supabase
+      .from('company_settings')
+      .select('*')
+      .order('updated_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (!error && data) {
+      return mapSiteSettingsRow(data as Record<string, unknown>, true);
+    }
+    return fetchSiteSettings();
+  } catch {
+    return fetchSiteSettings();
   }
 }
 

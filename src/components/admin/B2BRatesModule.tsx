@@ -118,11 +118,11 @@ export function B2BRatesModule({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border border-[#C6A66B] bg-[#123C32] px-5 py-4 text-[#F7F4ED]">
+      <div className="flex flex-wrap items-center justify-between gap-4 border border-[#D4B569] bg-[#101D3A] px-5 py-4 text-[#F7F4ED]">
         <div className="flex items-center gap-3">
-          <Lock className="h-5 w-5 text-[#C6A66B] shrink-0" />
+          <Lock className="h-5 w-5 text-[#D4B569] shrink-0" />
           <p className="text-xs leading-relaxed">
-            <strong className="text-[#C6A66B]">Confidential B2B Contracts:</strong> Supplier rates stored here are strictly protected by database security rules and are never exposed on the public website or guest vouchers.
+            <strong className="text-[#D4B569]">Confidential B2B Contracts:</strong> Supplier rates stored here are strictly protected by database security rules and are never exposed on the public website or guest vouchers.
           </p>
         </div>
         <div className="flex gap-2">
@@ -149,7 +149,7 @@ export function B2BRatesModule({
                 })),
               ).catch((err) => setNotice(`Error: ${err instanceof Error ? err.message : 'Excel export failed.'}`));
             }}
-            className="border border-[#C6A66B]/60 px-3 py-1.5 text-xs text-[#C6A66B]"
+            className="border border-[#D4B569]/60 px-3 py-1.5 text-xs text-[#D4B569]"
           >
             Export Excel
           </button>
@@ -180,7 +180,7 @@ export function B2BRatesModule({
         </div>
       </div>
 
-      {notice && <div className="border border-[#C6A66B] bg-white px-4 py-3 text-sm text-[#174D3F]">{notice}</div>}
+      {notice && <div className="border border-[#D4B569] bg-white px-4 py-3 text-sm text-[#182B52]">{notice}</div>}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border border-[#E5E2D9] bg-white p-4">
         <div className="flex flex-wrap items-center gap-3">
@@ -204,7 +204,7 @@ export function B2BRatesModule({
                 onChange={(e) => setBulkPct(e.target.value)}
                 className="w-28 border border-[#D9D5CA] px-2.5 py-2 text-xs tabular-nums"
               />
-              <button type="button" onClick={handleBulkUpdate} className="border border-[#174D3F] px-3 py-2 text-xs font-semibold text-[#174D3F]">
+              <button type="button" onClick={handleBulkUpdate} className="border border-[#182B52] px-3 py-2 text-xs font-semibold text-[#182B52]">
                 Apply Bulk
               </button>
             </div>
@@ -227,7 +227,7 @@ export function B2BRatesModule({
                 currency: 'INR',
               })
             }
-            className="bg-[#174D3F] px-4 py-2 text-xs font-semibold text-[#F7F4ED]"
+            className="bg-[#182B52] px-4 py-2 text-xs font-semibold text-[#F7F4ED]"
           >
             Add B2B Rate
           </button>
@@ -235,8 +235,8 @@ export function B2BRatesModule({
       </div>
 
       {editing && (
-        <form onSubmit={handleSave} className="border border-[#174D3F] bg-white p-6 space-y-4">
-          <h2 className="font-serif-display text-2xl text-[#174D3F]">
+        <form onSubmit={handleSave} className="border border-[#182B52] bg-white p-6 space-y-4">
+          <h2 className="font-serif-display text-2xl text-[#182B52]">
             {editing.id ? 'Edit B2B Rate' : 'New Confidential B2B Rate'}
           </h2>
           <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -334,7 +334,7 @@ export function B2BRatesModule({
             <input placeholder="Internal remarks" value={editing.remarks || ''} onChange={(e) => setEditing({ ...editing, remarks: e.target.value })} className="border border-[#D9D5CA] px-3 py-2 text-xs" />
           </div>
           <div className="flex gap-3">
-            <button type="submit" className="bg-[#174D3F] px-5 py-2 text-xs font-semibold text-[#F7F4ED]">Save Rate</button>
+            <button type="submit" className="bg-[#182B52] px-5 py-2 text-xs font-semibold text-[#F7F4ED]">Save Rate</button>
             <button type="button" onClick={() => setEditing(null)} className="border border-[#E5E2D9] px-5 py-2 text-xs">Cancel</button>
           </div>
         </form>
@@ -361,7 +361,7 @@ export function B2BRatesModule({
             ) : (
               filtered.map((r) => (
                 <tr key={r.id}>
-                  <td className="px-4 py-3 font-medium text-[#174D3F]">{r.hotelName || r.hotelId}</td>
+                  <td className="px-4 py-3 font-medium text-[#182B52]">{r.hotelName || r.hotelId}</td>
                   <td className="px-4 py-3">{r.roomCategoryName}</td>
                   <td className="px-4 py-3">{r.season}</td>
                   <td className="px-4 py-3 tabular-nums whitespace-nowrap">{r.validFrom} → {r.validUntil}</td>
@@ -372,7 +372,7 @@ export function B2BRatesModule({
                   <td className="px-4 py-3 text-right space-x-3 whitespace-nowrap">
                     {isAdmin && (
                       <>
-                        <button type="button" onClick={() => setEditing(r)} className="font-semibold text-[#174D3F]">Edit</button>
+                        <button type="button" onClick={() => setEditing(r)} className="font-semibold text-[#182B52]">Edit</button>
                         <button type="button" onClick={async () => { if (!window.confirm('Delete this B2B rate?')) return; await deleteHotelRate(r.id, `${r.hotelName} - ${r.roomCategoryName}`); await onRefresh(); }} className="text-[#9B2C2C]">Delete</button>
                       </>
                     )}
@@ -387,7 +387,7 @@ export function B2BRatesModule({
       {/* Quick Internal Tariff Estimator */}
       {rates.length > 0 && (
         <div className="border border-[#E5E2D9] bg-white p-6">
-          <h3 className="font-serif-display text-2xl text-[#174D3F]">Internal B2B Quote Calculator</h3>
+          <h3 className="font-serif-display text-2xl text-[#182B52]">Internal B2B Quote Calculator</h3>
           <div className="mt-4 grid gap-3 sm:grid-cols-5">
             <select value={calcRateId} onChange={(e) => setCalcRateId(e.target.value)} className="border border-[#D9D5CA] px-3 py-2 text-xs sm:col-span-2">
               <option value="">Select Contract Rate…</option>

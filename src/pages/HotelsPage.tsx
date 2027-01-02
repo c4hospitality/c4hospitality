@@ -42,9 +42,9 @@ export function HotelsPage({ hotels }: { hotels: Hotel[] }) {
 
   return (
     <div>
-      <section className="bg-[#123C32] text-[#F7F4ED]">
+      <section className="bg-[#101D3A] text-[#F7F4ED]">
         <div className="mx-auto max-w-[1280px] px-6 py-20 lg:px-10">
-          <p className="text-xs font-medium tracking-[0.16em] text-[#C6A66B]">
+          <p className="text-xs font-medium tracking-[0.16em] text-[#D4B569]">
             Portfolio
           </p>
           <h1 className="mt-3 font-serif-display text-5xl font-medium lg:text-6xl">
@@ -76,8 +76,8 @@ export function HotelsPage({ hotels }: { hotels: Hotel[] }) {
                 onClick={() => setRegionFilter(region)}
                 className={`px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                   regionFilter === region
-                    ? 'bg-[#174D3F] text-[#F7F4ED]'
-                    : 'text-[#5A625D] hover:text-[#174D3F]'
+                    ? 'bg-[#182B52] text-[#F7F4ED]'
+                    : 'text-[#5A625D] hover:text-[#182B52]'
                 }`}
               >
                 {region}
@@ -92,7 +92,7 @@ export function HotelsPage({ hotels }: { hotels: Hotel[] }) {
 
         {filtered.length === 0 ? (
           <div className="mt-12 border border-[#E5E2D9] bg-white p-12 text-center">
-            <h2 className="font-serif-display text-3xl text-[#174D3F]">No Matching Hotels</h2>
+            <h2 className="font-serif-display text-3xl text-[#182B52]">No Matching Hotels</h2>
             <p className="mt-2 text-sm text-[#5A625D]">
               Try searching by property name or location such as Gangtok, Lachen, or Darjeeling.
             </p>
@@ -102,7 +102,7 @@ export function HotelsPage({ hotels }: { hotels: Hotel[] }) {
                 setSearchQuery('');
                 setRegionFilter('All');
               }}
-              className="mt-5 bg-[#174D3F] px-5 py-2.5 text-xs font-semibold text-[#F7F4ED]"
+              className="mt-5 bg-[#182B52] px-5 py-2.5 text-xs font-semibold text-[#F7F4ED]"
             >
               Reset Search
             </button>
@@ -113,7 +113,7 @@ export function HotelsPage({ hotels }: { hotels: Hotel[] }) {
             <article key={hotel.id} className="group flex flex-col">
               <Link
                 to={`/hotels/${hotel.slug}`}
-                className="relative block aspect-[4/3] overflow-hidden rounded-xl bg-[#174D3F]"
+                className="relative block aspect-[4/3] overflow-hidden rounded-xl bg-[#182B52]"
               >
                 <SafeImage
                   src={hotel.coverImage}
@@ -123,11 +123,11 @@ export function HotelsPage({ hotels }: { hotels: Hotel[] }) {
                 />
               </Link>
               <div className="relative z-10 mx-4 -mt-10 flex flex-1 flex-col rounded-lg border border-[#E5E2D9] bg-white p-6 shadow-sm transition-shadow group-hover:shadow-md">
-                <p className="text-xs font-medium text-[#8A7548]">
+                <p className="text-xs font-medium text-[#8F763B]">
                   {hotel.city} <span aria-hidden="true">·</span> {hotel.region} <span aria-hidden="true">·</span> {hotel.country}
                 </p>
-                <h2 className="mt-1.5 font-serif-display text-3xl font-medium text-[#174D3F]">
-                  <Link to={`/hotels/${hotel.slug}`} className="hover:underline decoration-[#C6A66B] underline-offset-4">
+                <h2 className="mt-1.5 font-serif-display text-3xl font-medium text-[#182B52]">
+                  <Link to={`/hotels/${hotel.slug}`} className="hover:underline decoration-[#D4B569] underline-offset-4">
                     {hotel.name}
                   </Link>
                 </h2>
@@ -137,13 +137,13 @@ export function HotelsPage({ hotels }: { hotels: Hotel[] }) {
                 <div className="mt-5 flex items-center justify-between gap-4 border-t border-[#E5E2D9] pt-4 text-sm">
                   <Link
                     to={`/hotels/${hotel.slug}`}
-                    className="font-semibold text-[#174D3F] hover:underline underline-offset-4"
+                    className="font-semibold text-[#182B52] hover:underline underline-offset-4"
                   >
                     Property Details
                   </Link>
                   <Link
                     to={`/enquire?hotel=${encodeURIComponent(hotel.id)}`}
-                    className="rounded-md bg-[#174D3F] px-4 py-2 text-xs font-semibold text-[#F7F4ED] transition-colors hover:bg-[#123C32]"
+                    className="rounded-md bg-[#182B52] px-4 py-2 text-xs font-semibold text-[#F7F4ED] transition-colors hover:bg-[#101D3A]"
                   >
                     Enquire
                   </Link>

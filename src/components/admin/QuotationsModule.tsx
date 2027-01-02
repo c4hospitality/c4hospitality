@@ -136,7 +136,7 @@ export function QuotationsModule({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif-display text-2xl text-[#123C32]">Quotations</h2>
+          <h2 className="font-serif-display text-2xl text-[#101D3A]">Quotations</h2>
           <p className="text-xs text-[#575F59]">
             Prepare branded hotel quotations with GST calculations and downloadable PDF proposals.
           </p>
@@ -144,7 +144,7 @@ export function QuotationsModule({
         <button
           type="button"
           onClick={() => setShowForm((prev) => !prev)}
-          className="inline-flex items-center gap-2 bg-[#123C32] px-4 py-2.5 text-xs font-semibold text-[#F7F4ED] hover:bg-[#174D3F]"
+          className="inline-flex items-center gap-2 bg-[#101D3A] px-4 py-2.5 text-xs font-semibold text-[#F7F4ED] hover:bg-[#182B52]"
         >
           <Plus className="h-4 w-4" />
           {showForm ? 'Close Form' : 'New Quotation'}
@@ -295,7 +295,7 @@ export function QuotationsModule({
 
           <div className="border-t border-[#E3DDD0] pt-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold text-[#123C32]">Line Items</h3>
+              <h3 className="text-xs font-semibold text-[#101D3A]">Line Items</h3>
               <button
                 type="button"
                 onClick={() =>
@@ -304,7 +304,7 @@ export function QuotationsModule({
                     { description: '', quantity: 1, unitPrice: 0, taxPercent: 12, lineTotal: 0 },
                   ])
                 }
-                className="text-xs font-semibold text-[#123C32] hover:underline"
+                className="text-xs font-semibold text-[#101D3A] hover:underline"
               >
                 + Add Line
               </button>
@@ -398,7 +398,7 @@ export function QuotationsModule({
                   className="w-28 border border-[#D9D3C4] bg-white px-2 py-1 text-right tabular-nums"
                 />
               </div>
-              <div className="flex justify-between border-t border-[#E3DDD0] pt-2 text-sm font-semibold text-[#123C32]">
+              <div className="flex justify-between border-t border-[#E3DDD0] pt-2 text-sm font-semibold text-[#101D3A]">
                 <span>Total Quotation</span>
                 <span className="tabular-nums">{formatCurrency(totalAmount)}</span>
               </div>
@@ -416,7 +416,7 @@ export function QuotationsModule({
             <button
               type="submit"
               disabled={saving}
-              className="bg-[#123C32] px-6 py-2.5 text-xs font-semibold text-[#F7F4ED] hover:bg-[#174D3F] disabled:opacity-60"
+              className="bg-[#101D3A] px-6 py-2.5 text-xs font-semibold text-[#F7F4ED] hover:bg-[#182B52] disabled:opacity-60"
             >
               {saving ? 'Saving…' : 'Create Quotation'}
             </button>
@@ -447,7 +447,7 @@ export function QuotationsModule({
             ) : (
               quotations.map((q) => (
                 <tr key={q.id}>
-                  <td className="px-4 py-3 font-mono text-[#123C32]">
+                  <td className="px-4 py-3 font-mono text-[#101D3A]">
                     {q.quotationRef} v{q.version}
                   </td>
                   <td className="px-4 py-3">
@@ -461,12 +461,12 @@ export function QuotationsModule({
                   <td className="px-4 py-3 text-right font-semibold tabular-nums">
                     {formatCurrency(q.totalAmount)}
                   </td>
-                  <td className="px-4 py-3 text-[#123C32] font-medium">{q.status}</td>
+                  <td className="px-4 py-3 text-[#101D3A] font-medium">{q.status}</td>
                   <td className="px-4 py-3 text-right">
                     <button
                       type="button"
                       onClick={() => downloadQuotationPDF(q, settings)}
-                      className="inline-flex items-center gap-1 border border-[#E3DDD0] px-2.5 py-1.5 font-semibold text-[#123C32] hover:border-[#123C32]"
+                      className="inline-flex items-center gap-1 border border-[#E3DDD0] px-2.5 py-1.5 font-semibold text-[#101D3A] hover:border-[#101D3A]"
                     >
                       <Download className="h-3 w-3" />
                       PDF

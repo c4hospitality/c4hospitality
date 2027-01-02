@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --color-forest: #123C32;
-  --color-deep-green: #123C32;
-  --color-emerald-deep: #174D3F;
-  --color-champagne: #C6A66B;
+  --color-forest: #101D3A;
+  --color-deep-green: #101D3A;
+  --color-emerald-deep: #182B52;
+  --color-champagne: #D4B569;
   --color-warm-white: #F7F4ED;
   --color-charcoal: #202622;
   --color-stone-border: #E3DED2;
@@ -33,7 +33,7 @@
   }
 
   *:focus-visible {
-    outline: 2px solid #C6A66B;
+    outline: 2px solid #D4B569;
     outline-offset: 2px;
   }
 }

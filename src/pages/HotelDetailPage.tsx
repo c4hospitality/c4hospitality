@@ -94,13 +94,13 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
   if (!hotel) {
     return (
       <div className="mx-auto max-w-[1280px] px-6 py-24 lg:px-10 text-center">
-        <h1 className="font-serif-display text-4xl text-[#174D3F]">Property Not Found</h1>
+        <h1 className="font-serif-display text-4xl text-[#182B52]">Property Not Found</h1>
         <p className="mt-3 text-sm text-[#5A625D]">
           The hotel you are looking for is not currently listed in our active portfolio.
         </p>
         <Link
           to="/hotels"
-          className="mt-6 inline-block bg-[#174D3F] px-6 py-3 text-sm font-semibold text-[#F7F4ED]"
+          className="mt-6 inline-block bg-[#182B52] px-6 py-3 text-sm font-semibold text-[#F7F4ED]"
         >
           Back to Our Hotels
         </Link>
@@ -165,7 +165,7 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
         <div className="mx-auto max-w-[1280px] px-6 py-10 lg:px-10">
           <Link
             to="/hotels"
-            className="inline-flex items-center gap-2 text-xs font-medium text-[#5A625D] hover:text-[#174D3F]"
+            className="inline-flex items-center gap-2 text-xs font-medium text-[#5A625D] hover:text-[#182B52]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Our Hotels
@@ -176,13 +176,13 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
               <p className="text-xs text-[#5A625D]">
                 {hotel.city} <span aria-hidden="true">·</span> {hotel.region} <span aria-hidden="true">·</span> {hotel.country}
               </p>
-              <h1 className="mt-2 font-serif-display text-5xl font-medium text-[#174D3F] lg:text-6xl">
+              <h1 className="mt-2 font-serif-display text-5xl font-medium text-[#182B52] lg:text-6xl">
                 {hotel.name}
               </h1>
             </div>
             <Link
               to={`/enquire?hotel=${encodeURIComponent(hotel.id)}`}
-              className="inline-flex items-center justify-center bg-[#174D3F] px-7 py-3.5 text-sm font-semibold text-[#F7F4ED] hover:bg-[#123C32] whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center bg-[#182B52] px-7 py-3.5 text-sm font-semibold text-[#F7F4ED] hover:bg-[#101D3A] whitespace-nowrap shrink-0"
             >
               Make a Reservation Enquiry
             </Link>
@@ -190,7 +190,7 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
 
           {/* Interactive Photo Gallery */}
           <div className="mt-10">
-            <div className="relative group aspect-[16/9] max-h-[540px] w-full overflow-hidden bg-[#123C32]">
+            <div className="relative group aspect-[16/9] max-h-[540px] w-full overflow-hidden bg-[#101D3A]">
               <button
                 type="button"
                 onClick={() => openHotelLightbox(activeImage)}
@@ -212,7 +212,7 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
                     type="button"
                     onClick={() => stepMain(-1)}
                     aria-label="Previous photo"
-                    className="absolute left-4 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#123C32]/85 text-[#F7F4ED] border border-[#C6A66B]/40 transition-colors hover:bg-[#123C32]"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#101D3A]/85 text-[#F7F4ED] border border-[#D4B569]/40 transition-colors hover:bg-[#101D3A]"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
@@ -220,7 +220,7 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
                     type="button"
                     onClick={() => stepMain(1)}
                     aria-label="Next photo"
-                    className="absolute right-4 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#123C32]/85 text-[#F7F4ED] border border-[#C6A66B]/40 transition-colors hover:bg-[#123C32]"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#101D3A]/85 text-[#F7F4ED] border border-[#D4B569]/40 transition-colors hover:bg-[#101D3A]"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>
@@ -228,13 +228,13 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
               )}
 
               <div className="absolute bottom-4 right-4 flex items-center gap-2">
-                <span className="rounded-md bg-[#123C32]/90 px-3 py-1.5 text-xs font-medium text-[#F7F4ED] tabular-nums border border-[#C6A66B]/30">
+                <span className="rounded-md bg-[#101D3A]/90 px-3 py-1.5 text-xs font-medium text-[#F7F4ED] tabular-nums border border-[#D4B569]/30">
                   {activeImage + 1} / {Math.max(1, gallery.length)}
                 </span>
                 <button
                   type="button"
                   onClick={() => openHotelLightbox(activeImage)}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[#123C32]/90 px-3 py-1.5 text-xs font-semibold text-[#C6A66B] border border-[#C6A66B]/40 hover:bg-[#123C32]"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#101D3A]/90 px-3 py-1.5 text-xs font-semibold text-[#D4B569] border border-[#D4B569]/40 hover:bg-[#101D3A]"
                 >
                   <Expand className="h-3.5 w-3.5" />
                   View All Photos
@@ -250,9 +250,9 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
                     type="button"
                     onClick={() => setActiveImage(idx)}
                     aria-label={`Select photo ${idx + 1} of ${hotel.name}`}
-                    className={`relative h-20 w-28 shrink-0 overflow-hidden bg-[#174D3F] border-2 transition-all ${
+                    className={`relative h-20 w-28 shrink-0 overflow-hidden bg-[#182B52] border-2 transition-all ${
                       activeImage === idx
-                        ? 'border-[#C6A66B] opacity-100'
+                        ? 'border-[#D4B569] opacity-100'
                         : 'border-transparent opacity-70 hover:opacity-100'
                     }`}
                   >
@@ -281,14 +281,14 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-8 space-y-12">
             <div>
-              <h2 className="font-serif-display text-3xl text-[#174D3F]">Property Overview</h2>
+              <h2 className="font-serif-display text-3xl text-[#182B52]">Property Overview</h2>
               <p className="mt-4 text-base leading-relaxed text-[#5A625D]">
                 {hotel.description || hotel.shortDescription}
               </p>
             </div>
 
             <div className="border-t border-[#E5E2D9] pt-10">
-              <h2 className="font-serif-display text-3xl text-[#174D3F]">Room Categories</h2>
+              <h2 className="font-serif-display text-3xl text-[#182B52]">Room Categories</h2>
               {rooms.length === 0 ? (
                 <p className="mt-4 text-sm leading-relaxed text-[#5A625D]">
                   Verified room categories, capacities, and room photographs for {hotel.name} have not been published yet. Please submit a reservation enquiry and our team will share current room options and availability.
@@ -301,7 +301,7 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
                         <button
                           type="button"
                           onClick={() => openRoomLightbox(room, 0)}
-                          className="sm:col-span-4 aspect-[4/3] overflow-hidden bg-[#174D3F] relative group cursor-zoom-in text-left"
+                          className="sm:col-span-4 aspect-[4/3] overflow-hidden bg-[#182B52] relative group cursor-zoom-in text-left"
                         >
                           <SafeImage
                             src={room.images[0]}
@@ -311,7 +311,7 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
                             expandable={false}
                           />
                           {room.images.length > 1 && (
-                            <span className="absolute bottom-2 right-2 rounded bg-[#123C32]/85 px-2 py-0.5 text-[10px] font-medium text-[#F7F4ED]">
+                            <span className="absolute bottom-2 right-2 rounded bg-[#101D3A]/85 px-2 py-0.5 text-[10px] font-medium text-[#F7F4ED]">
                               +{room.images.length - 1} photos
                             </span>
                           )}
@@ -319,7 +319,7 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
                       )}
                       <div className={room.images && room.images[0] ? 'sm:col-span-8 flex flex-col justify-between' : 'sm:col-span-12'}>
                         <div>
-                          <h3 className="font-serif-display text-2xl text-[#174D3F]">{room.name}</h3>
+                          <h3 className="font-serif-display text-2xl text-[#182B52]">{room.name}</h3>
                           <p className="mt-1 text-xs text-[#5A625D] tabular-nums">
                             Max Occupancy: {room.maxOccupancy} <span aria-hidden="true">·</span> Adults: {room.adultCapacity} <span aria-hidden="true">·</span> Children: {room.childCapacity}
                             {room.extraBedAvailable ? ' · Extra bed available' : ''}
@@ -336,7 +336,7 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
                         <div className="mt-4">
                           <Link
                             to={`/enquire?hotel=${encodeURIComponent(hotel.id)}&room=${encodeURIComponent(room.name)}`}
-                            className="inline-flex items-center border-b border-[#174D3F] pb-0.5 text-xs font-semibold text-[#174D3F] hover:text-[#123C32]"
+                            className="inline-flex items-center border-b border-[#182B52] pb-0.5 text-xs font-semibold text-[#182B52] hover:text-[#101D3A]"
                           >
                             Enquire for {room.name} →
                           </Link>
@@ -349,7 +349,7 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
             </div>
 
             <div className="border-t border-[#E5E2D9] pt-10">
-              <h2 className="font-serif-display text-3xl text-[#174D3F]">Hotel Amenities &amp; Meal Plans</h2>
+              <h2 className="font-serif-display text-3xl text-[#182B52]">Hotel Amenities &amp; Meal Plans</h2>
               <div className="mt-5 grid gap-8 sm:grid-cols-2">
                 <div>
                   <h3 className="font-sans text-xs font-semibold tracking-wider text-[#5A625D]">
@@ -393,19 +393,19 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
 
             <div className="border-t border-[#E5E2D9] pt-10">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-serif-display text-3xl text-[#174D3F]">Location &amp; Map</h2>
+                <h2 className="font-serif-display text-3xl text-[#182B52]">Location &amp; Map</h2>
                 <a
                   href={mapsSearchHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 border border-[#174D3F] px-3.5 py-2 text-xs font-semibold text-[#174D3F] hover:bg-[#174D3F] hover:text-[#F7F4ED]"
+                  className="inline-flex items-center gap-1.5 border border-[#182B52] px-3.5 py-2 text-xs font-semibold text-[#182B52] hover:bg-[#182B52] hover:text-[#F7F4ED]"
                 >
                   Open in Google Maps
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               </div>
               <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-[#5A625D]">
-                <MapPin className="h-4 w-4 shrink-0 text-[#174D3F]" />
+                <MapPin className="h-4 w-4 shrink-0 text-[#182B52]" />
                 {hotel.location}
               </p>
               <div className="mt-4 overflow-hidden border border-[#E5E2D9] bg-[#F7F4ED]">
@@ -423,7 +423,7 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
 
           <aside className="lg:col-span-4">
             <div className="sticky top-24 border border-[#E5E2D9] bg-white p-7">
-              <h2 className="font-serif-display text-2xl text-[#174D3F]">Stay Information</h2>
+              <h2 className="font-serif-display text-2xl text-[#182B52]">Stay Information</h2>
               <dl className="mt-5 space-y-4 border-t border-[#E5E2D9] pt-5 text-sm">
                 <div>
                   <dt className="text-xs text-[#5A625D]">Check-in</dt>
@@ -451,7 +451,7 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
 
               <Link
                 to={`/enquire?hotel=${encodeURIComponent(hotel.id)}`}
-                className="mt-7 block w-full bg-[#174D3F] px-5 py-3.5 text-center text-sm font-semibold text-[#F7F4ED] hover:bg-[#123C32]"
+                className="mt-7 block w-full bg-[#182B52] px-5 py-3.5 text-center text-sm font-semibold text-[#F7F4ED] hover:bg-[#101D3A]"
               >
                 Request Reservation Quote
               </Link>
@@ -461,7 +461,7 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackEvent('whatsapp_click', { hotel_slug: hotel.slug, source: 'hotel_detail' })}
-                  className="mt-3 block w-full border border-[#174D3F] px-5 py-3 text-center text-sm font-semibold text-[#174D3F] hover:bg-[#174D3F] hover:text-[#F7F4ED]"
+                  className="mt-3 block w-full border border-[#182B52] px-5 py-3 text-center text-sm font-semibold text-[#182B52] hover:bg-[#182B52] hover:text-[#F7F4ED]"
                 >
                   Enquire on WhatsApp
                 </a>
@@ -497,14 +497,14 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
           className="fixed inset-0 z-[100] flex flex-col bg-[#0b1f1a]/95 text-[#F7F4ED] backdrop-blur-sm"
         >
           <div className="flex items-center justify-between px-5 py-4 border-b border-[#F7F4ED]/10">
-            <p className="text-xs font-medium tracking-wide text-[#C6A66B] tabular-nums">
+            <p className="text-xs font-medium tracking-wide text-[#D4B569] tabular-nums">
               {lightboxItems[lightboxIndex].caption}
             </p>
             <button
               type="button"
               onClick={() => setLightboxItems(null)}
               aria-label="Close photo viewer"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#F7F4ED]/25 text-[#F7F4ED] hover:bg-[#174D3F]"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#F7F4ED]/25 text-[#F7F4ED] hover:bg-[#182B52]"
             >
               <X className="h-5 w-5" />
             </button>
@@ -516,7 +516,7 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
                 type="button"
                 onClick={() => stepLightbox(-1)}
                 aria-label="Previous photo"
-                className="absolute left-4 z-10 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#123C32]/90 border border-[#C6A66B]/40 text-[#F7F4ED] hover:bg-[#174D3F]"
+                className="absolute left-4 z-10 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#101D3A]/90 border border-[#D4B569]/40 text-[#F7F4ED] hover:bg-[#182B52]"
               >
                 <ChevronLeft className="h-6 w-6" />
               </button>
@@ -533,7 +533,7 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
                 type="button"
                 onClick={() => stepLightbox(1)}
                 aria-label="Next photo"
-                className="absolute right-4 z-10 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#123C32]/90 border border-[#C6A66B]/40 text-[#F7F4ED] hover:bg-[#174D3F]"
+                className="absolute right-4 z-10 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#101D3A]/90 border border-[#D4B569]/40 text-[#F7F4ED] hover:bg-[#182B52]"
               >
                 <ChevronRight className="h-6 w-6" />
               </button>
@@ -549,7 +549,7 @@ export function HotelDetailPage({ hotel, settings }: { hotel: Hotel | null; sett
                   onClick={() => setLightboxIndex(idx)}
                   aria-label={`Jump to photo ${idx + 1}`}
                   className={`h-14 w-20 shrink-0 overflow-hidden border-2 transition-opacity ${
-                    idx === lightboxIndex ? 'border-[#C6A66B] opacity-100' : 'border-transparent opacity-55 hover:opacity-100'
+                    idx === lightboxIndex ? 'border-[#D4B569] opacity-100' : 'border-transparent opacity-55 hover:opacity-100'
                   }`}
                 >
                   <SafeImage

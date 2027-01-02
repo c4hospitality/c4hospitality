@@ -55,7 +55,7 @@ export function CustomersModule({
 
   return (
     <div className="space-y-6">
-      {notice && <div className="border border-[#C6A66B] bg-white px-4 py-3 text-sm text-[#174D3F]">{notice}</div>}
+      {notice && <div className="border border-[#D4B569] bg-white px-4 py-3 text-sm text-[#182B52]">{notice}</div>}
       <div className="flex flex-wrap items-center justify-between gap-3 border border-[#E5E2D9] bg-white p-4">
         <input
           type="search"
@@ -67,15 +67,15 @@ export function CustomersModule({
         <button
           type="button"
           onClick={() => setEditing({ name: '', phone: '', whatsapp: '', email: '', address: '', remarks: '' })}
-          className="bg-[#174D3F] px-4 py-2 text-xs font-semibold text-[#F7F4ED]"
+          className="bg-[#182B52] px-4 py-2 text-xs font-semibold text-[#F7F4ED]"
         >
           Add Customer
         </button>
       </div>
 
       {editing && (
-        <form onSubmit={handleSave} className="border border-[#174D3F] bg-white p-6 space-y-4">
-          <h2 className="font-serif-display text-2xl text-[#174D3F]">{editing.id ? 'Edit Customer' : 'Add Customer'}</h2>
+        <form onSubmit={handleSave} className="border border-[#182B52] bg-white p-6 space-y-4">
+          <h2 className="font-serif-display text-2xl text-[#182B52]">{editing.id ? 'Edit Customer' : 'Add Customer'}</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <input required placeholder="Full Name *" value={editing.name || ''} onChange={(e) => setEditing({ ...editing, name: e.target.value })} className="border border-[#D9D5CA] px-3 py-2 text-xs" />
             <input required placeholder="Phone *" value={editing.phone || ''} onChange={(e) => setEditing({ ...editing, phone: e.target.value })} className="border border-[#D9D5CA] px-3 py-2 text-xs" />
@@ -85,7 +85,7 @@ export function CustomersModule({
             <input placeholder="Customer remarks" value={editing.remarks || ''} onChange={(e) => setEditing({ ...editing, remarks: e.target.value })} className="border border-[#D9D5CA] px-3 py-2 text-xs sm:col-span-2" />
           </div>
           <div className="flex gap-3">
-            <button type="submit" className="bg-[#174D3F] px-5 py-2 text-xs font-semibold text-[#F7F4ED]">Save</button>
+            <button type="submit" className="bg-[#182B52] px-5 py-2 text-xs font-semibold text-[#F7F4ED]">Save</button>
             <button type="button" onClick={() => setEditing(null)} className="border border-[#E5E2D9] px-5 py-2 text-xs">Cancel</button>
           </div>
         </form>
@@ -114,14 +114,14 @@ export function CustomersModule({
                 const val = cBook.filter((b) => b.bookingStatus !== 'Cancelled').reduce((s, b) => s + (b.totalAmount || 0), 0);
                 return (
                   <tr key={c.id}>
-                    <td className="px-4 py-3 font-medium text-[#174D3F]">{c.name}</td>
+                    <td className="px-4 py-3 font-medium text-[#182B52]">{c.name}</td>
                     <td className="px-4 py-3 tabular-nums">{c.phone}{c.whatsapp && c.whatsapp !== c.phone ? ` / ${c.whatsapp}` : ''}</td>
                     <td className="px-4 py-3">{c.email}</td>
                     <td className="px-4 py-3 text-right font-mono tabular-nums">{cEnq.length}</td>
                     <td className="px-4 py-3 text-right font-mono tabular-nums">{cBook.length}</td>
                     <td className="px-4 py-3 text-right font-mono tabular-nums">{formatCurrency(val)}</td>
                     <td className="px-4 py-3 text-right">
-                      <button type="button" onClick={() => setEditing(c)} className="font-semibold text-[#174D3F]">Edit</button>
+                      <button type="button" onClick={() => setEditing(c)} className="font-semibold text-[#182B52]">Edit</button>
                     </td>
                   </tr>
                 );
@@ -207,10 +207,10 @@ export function PaymentsModule({
 
   return (
     <div className="space-y-6">
-      {notice && <div className="border border-[#C6A66B] bg-white px-4 py-3 text-sm text-[#174D3F]">{notice}</div>}
+      {notice && <div className="border border-[#D4B569] bg-white px-4 py-3 text-sm text-[#182B52]">{notice}</div>}
 
       <form onSubmit={handleRecord} className="border border-[#E5E2D9] bg-white p-6 space-y-4">
-        <h2 className="font-serif-display text-2xl text-[#174D3F]">Record Manual Payment</h2>
+        <h2 className="font-serif-display text-2xl text-[#182B52]">Record Manual Payment</h2>
         <p className="text-xs text-[#5A625D]">No payment gateway is connected. Record offline transfers, UPI, cash, or refunds manually; booking balances recalculate automatically.</p>
         <div className="grid gap-4 sm:grid-cols-3">
           <select required value={bookingId} onChange={(e) => setBookingId(e.target.value)} className="border border-[#D9D5CA] px-3 py-2 text-xs sm:col-span-2">
@@ -240,7 +240,7 @@ export function PaymentsModule({
           <input placeholder="Transaction Reference" value={transactionRef} onChange={(e) => setTransactionRef(e.target.value)} className="border border-[#D9D5CA] px-3 py-2 text-xs" />
           <input placeholder="Remarks" value={remarks} onChange={(e) => setRemarks(e.target.value)} className="border border-[#D9D5CA] px-3 py-2 text-xs sm:col-span-2" />
         </div>
-        <button type="submit" disabled={saving} className="bg-[#174D3F] px-6 py-2.5 text-xs font-semibold text-[#F7F4ED]">
+        <button type="submit" disabled={saving} className="bg-[#182B52] px-6 py-2.5 text-xs font-semibold text-[#F7F4ED]">
           {saving ? 'Recording…' : 'Record Payment'}
         </button>
       </form>
@@ -277,18 +277,18 @@ export function PaymentsModule({
               filteredPayments.map((p) => (
                 <tr key={p.id}>
                   <td className="px-4 py-3 tabular-nums font-mono">{p.paymentDate}</td>
-                  <td className="px-4 py-3 font-mono text-[#174D3F]">{p.bookingRef}</td>
+                  <td className="px-4 py-3 font-mono text-[#182B52]">{p.bookingRef}</td>
                   <td className="px-4 py-3">{p.customerName || '—'} · {p.hotelName || '—'}</td>
                   <td className="px-4 py-3">{p.paymentType}</td>
                   <td className="px-4 py-3 text-[#5A625D]">{p.paymentMode}{p.transactionRef ? ` · ${p.transactionRef}` : ''}</td>
-                  <td className={`px-4 py-3 text-right font-mono tabular-nums font-medium ${p.paymentType === 'Refund' ? 'text-[#9B2C2C]' : 'text-[#174D3F]'}`}>
+                  <td className={`px-4 py-3 text-right font-mono tabular-nums font-medium ${p.paymentType === 'Refund' ? 'text-[#9B2C2C]' : 'text-[#182B52]'}`}>
                     {p.paymentType === 'Refund' ? '-' : ''}{formatCurrency(p.amount)}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <button
                       type="button"
                       onClick={() => downloadPaymentReceiptPDF(p, settings)}
-                      className="inline-flex items-center gap-1 font-semibold text-[#174D3F] hover:underline"
+                      className="inline-flex items-center gap-1 font-semibold text-[#182B52] hover:underline"
                     >
                       <FileDown className="h-3.5 w-3.5" />
                       PDF

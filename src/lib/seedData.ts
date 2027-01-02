@@ -1,7 +1,7 @@
 import type { Hotel, SitePageContent, SiteSettings } from '../types/hospitality';
 
 export const BRAND_IMAGES = {
-  logo: '/assets/aistudio/WhatsApp_Image_2026-12-20_at_4.34.25_PM__1__f84ecb49.jpeg',
+  logo: '/assets/aistudio/C4-logo-gold-transparent_15be9705.png',
   hero: '/src/assets/images/hero_himalayan_resort_1798713729131.jpg',
   greenos: '/assets/hotels/greenos/exterior-twilight.jpg',
   kisa: '/assets/aistudio/WhatsApp_Image_2026-12-16_at_18.36.20_86796e30.jpeg',
